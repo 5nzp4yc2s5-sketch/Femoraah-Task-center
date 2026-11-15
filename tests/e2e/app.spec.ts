@@ -483,7 +483,7 @@ test('Phase 3: company branding, logo, daily quotes and weekly-off swaps', async
   await admin.getByLabel('Company name').fill('Femoraah');
   await admin.getByLabel('Tagline (optional)').fill('Ops command center');
   await admin.getByLabel('Primary colour', { exact: true }).fill('#fde68a');
-  await expect(admin.getByText(/White text on buttons, headers and links: 1\.\d:1/)).toBeVisible();
+  await expect(admin.getByText(/White text on buttons, and links on white: 1\.\d:1/)).toBeVisible();
   await admin.getByRole('button', { name: 'Save company settings' }).click();
   await expect(admin.getByText(/^Hard to read: white text on buttons/)).toBeVisible();
   await admin.getByLabel('Primary colour', { exact: true }).fill('#7c2d12');
@@ -497,7 +497,8 @@ test('Phase 3: company branding, logo, daily quotes and weekly-off swaps', async
   await admin.reload();
   await expect(admin.locator('aside').getByText('Femoraah')).toBeVisible();
   await expect(admin.locator('aside img')).toBeVisible();
-  const menuColour = await admin.locator('aside').evaluate((el) => getComputedStyle(el).backgroundColor);
+  // Since the redesign the menu is white; the brand colour marks the page you are on.
+  const menuColour = await admin.locator('aside nav [aria-current="page"]').evaluate((el) => getComputedStyle(el).backgroundColor);
   expect(menuColour).toBe('rgb(20, 83, 45)');
   await expect(admin).toHaveTitle(/Femoraah/);
   await admin.screenshot({ path: `${SHOTS}/20-company-branding.png`, fullPage: true });
@@ -521,15 +522,15 @@ test('Phase 3: company branding, logo, daily quotes and weekly-off swaps', async
   await admin.getByRole('button', { name: 'Add quote' }).click();
   await expect(admin.getByText('Quote added at the end of the list.')).toBeVisible();
   await admin.reload();
-  const added = admin.getByRole('listitem').filter({ hasText: 'Ship small, ship daily.' });
+  const added = admin.locator('main').getByRole('listitem').filter({ hasText: 'Ship small, ship daily.' });
   await added.getByRole('button', { name: 'Archive' }).click();
   await expect(admin.getByText('Archived (1)')).toBeVisible();
-  await admin.getByRole('listitem').filter({ hasText: 'Ship small, ship daily.' }).getByRole('button', { name: 'Restore' }).click();
+  await admin.locator('main').getByRole('listitem').filter({ hasText: 'Ship small, ship daily.' }).getByRole('button', { name: 'Restore' }).click();
   await expect(admin.getByText('In rotation (21)')).toBeVisible();
-  const first = admin.getByRole('listitem').first();
+  const first = admin.locator('main').getByRole('listitem').first();
   await expect(first).toContainText('Well done is better than well said.');
   await first.getByRole('button', { name: 'Move down' }).click();
-  await expect(admin.getByRole('listitem').nth(1)).toContainText('Well done is better than well said.');
+  await expect(admin.locator('main').getByRole('listitem').nth(1)).toContainText('Well done is better than well said.');
 
   const zinia = await as(browser, PEOPLE.Zinia);
   const dev = await as(browser, PEOPLE.Dev);
@@ -575,7 +576,7 @@ test('Phase 4: Admin role with admin areas, and the Google Sheets workspace', as
   await expect(admin.getByText('Saved.')).toBeVisible();
   await expect(admin.getByRole('heading', { name: 'Admin areas' })).toBeVisible();
   await shruti.goto('/');
-  await expect(shruti.locator('aside').getByText('Admin · Account')).toBeVisible();
+  await expect(shruti.locator('aside').getByText('Admin', { exact: true })).toBeVisible();
   await expect(shruti.locator('aside').getByRole('link', { name: 'Settings' })).toHaveCount(0);
   await shruti.goto('/settings');
   await expect(shruti).toHaveURL(/error=admins-only/);
