@@ -1,4 +1,4 @@
-import { PRIORITIES, type BacklogRow } from '@/lib/types';
+import { PRIORITIES, PRIORITY_LABEL, type BacklogRow } from '@/lib/types';
 
 export function BacklogFields({ item }: { item?: Partial<BacklogRow> }) {
   return (
@@ -19,7 +19,7 @@ export function BacklogFields({ item }: { item?: Partial<BacklogRow> }) {
       <div>
         <label className="label" htmlFor="priority">Priority</label>
         <select id="priority" name="priority" className="input" defaultValue={item?.priority ?? 'Medium'}>
-          {PRIORITIES.map((p) => <option key={p}>{p}</option>)}
+          {PRIORITIES.map((p) => <option key={p} value={p}>{PRIORITY_LABEL[p]}</option>)}
         </select>
       </div>
       <div>

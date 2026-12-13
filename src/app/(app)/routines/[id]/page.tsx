@@ -13,6 +13,7 @@ import { CoverNote } from '@/components/routine-table';
 import { EmptyState, Notice, SectionTitle } from '@/components/ui';
 import { deleteCompletionAction, setRoutineActiveAction, updateRoutineAction } from '../actions';
 import { RoutineFields } from '../fields';
+import { ConvertRoutine } from '../../work/convert-routine';
 
 export const metadata = { title: 'Routine' };
 
@@ -103,6 +104,8 @@ export default async function RoutineDetail({ params }: { params: Promise<{ id: 
       {isBackupOnly && r.is_active && (
         <Notice>You are the backup. You can tick this off only while {r.owner_name} is on leave.</Notice>
       )}
+
+      {(canComplete || r.backup_member_id === me.memberId) && <ConvertRoutine routineId={r.id} title={r.title} />}
 
       <SectionTitle>Completion history</SectionTitle>
       {historyError ? (

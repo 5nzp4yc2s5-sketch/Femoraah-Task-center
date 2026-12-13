@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import type { MemberOption, TaskRow, TaskStatus } from '@/lib/types';
-import { PRIORITIES, STATUSES } from '@/lib/types';
+import { PRIORITIES, PRIORITY_LABEL, STATUSES } from '@/lib/types';
 
 function MemberSelect({
   id,
@@ -47,7 +47,7 @@ export function CoreFields({ task, members, disabled = false }: { task?: Partial
       <div>
         <label className="label" htmlFor="priority">Priority</label>
         <select id="priority" name="priority" className="input" defaultValue={task?.priority ?? 'Medium'} disabled={disabled}>
-          {PRIORITIES.map((p) => <option key={p}>{p}</option>)}
+          {PRIORITIES.map((p) => <option key={p} value={p}>{PRIORITY_LABEL[p]}</option>)}
         </select>
       </div>
       <div className="flex items-end">

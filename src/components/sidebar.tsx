@@ -5,12 +5,15 @@ import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 
 type Group = 'Work' | 'Finance' | 'People' | 'Workspace';
-type Item = { href: string; label: string; icon: string; group: Group; managerOnly?: boolean; settingsOnly?: boolean; financeOnly?: boolean };
+type Item = { href: string; label: string; icon: string; group: Group; managerOnly?: boolean; settingsOnly?: boolean; financeOnly?: boolean; exact?: boolean };
 
 const GROUPS: Group[] = ['Work', 'Finance', 'People', 'Workspace'];
 
 const ITEMS: Item[] = [
   { href: '/', label: 'My Dashboard', group: 'Work', icon: 'M3 12l9-9 9 9M5 10v10h14V10' },
+  { href: '/work', label: 'My Work', group: 'Work', icon: 'M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z', exact: true },
+  { href: '/notifications', label: 'Notifications', group: 'Work', icon: 'M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 00-4-5.7V5a2 2 0 10-4 0v.3A6 6 0 006 11v3.2a2 2 0 01-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9' },
+  { href: '/work/team', label: 'Team Work', group: 'Work', icon: 'M3 3v18h18M7 14l4-4 4 4 5-5', managerOnly: true },
   { href: '/manager', label: 'Dashboard', group: 'Work', icon: 'M4 19V9m6 10V5m6 14v-7m4 7H2', managerOnly: true },
   { href: '/tasks', label: 'Task Board', group: 'Work', icon: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01' },
   { href: '/backlog', label: 'Pending Backlog', group: 'Work', icon: 'M20 13V7a2 2 0 00-2-2H6a2 2 0 00-2 2v6m16 0v4a2 2 0 01-2 2H6a2 2 0 01-2-2v-4m16 0h-5l-1 2h-4l-1-2H4' },
@@ -48,6 +51,7 @@ export function Sidebar({
   isManager,
   canSettings,
   canFinance = false,
+  unread = 0,
   signOut,
   brand: b,
 }: {
@@ -58,12 +62,15 @@ export function Sidebar({
   canSettings: boolean;
   /** Can open Cash Flow (Super Admin or Finance access). */
   canFinance?: boolean;
+  /** Unread notifications. */
+  unread?: number;
   signOut: () => Promise<void>;
   brand: SidebarBrand;
 }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
-  const active = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+  const active = (href: string) =>
+    href === '/' ? path === '/' : href === '/work' ? path === '/work' || path.startsWith('/work/new') : path.startsWith(href);
 
   const visible = ITEMS.filter((i) => (!i.managerOnly || isManager) && (!i.settingsOnly || canSettings) && (!i.financeOnly || canFinance));
   const nav = (
@@ -91,6 +98,9 @@ export function Sidebar({
                         <Icon d={i.icon} />
                       </span>
                       {i.label}
+                      {i.href === '/notifications' && unread > 0 && (
+                        <span className="ml-auto rounded-full bg-red-500 px-1.5 text-[11px] font-semibold leading-[18px] text-white tabular-nums">{unread > 99 ? '99+' : unread}</span>
+                      )}
                     </Link>
                   </li>
                 );

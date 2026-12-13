@@ -53,8 +53,8 @@ describe('three-employee review scenario', () => {
     const created = await kartik.rpc('work_task_create', createArgs({ p_reviewer: ids.Dev }));
     expect(created.error).toBeNull();
     const taskId = (created.data as string[])[0];
-    let n = await a.from('notifications').select('kind, title').eq('task_id', taskId);
-    expect(n.data?.map((x) => x.kind)).toEqual(['assigned']);
+    const n1 = await a.from('notifications').select('kind, title').eq('task_id', taskId);
+    expect(n1.data?.map((x) => x.kind)).toEqual(['assigned']);
 
     // 2. A starts and logs 2 hours.
     expect((await a.rpc('work_task_start', { p_task: taskId })).error).toBeNull();
@@ -75,8 +75,8 @@ describe('three-employee review scenario', () => {
     expect(t.review_requested_by).toBe(ids.Sanket);
     // A still sees the task (Sent for review) and B was told.
     expect((await a.from('work_task_board').select('id').eq('id', taskId)).data).toHaveLength(1);
-    n = await b.from('notifications').select('kind').eq('task_id', taskId);
-    expect(n.data?.map((x) => x.kind)).toContain('review_requested');
+    const n2 = await b.from('notifications').select('kind').eq('task_id', taskId);
+    expect(n2.data?.map((x) => x.kind)).toContain('review_requested');
 
     // While in review, A cannot pull it back by editing.
     const pull = await a.from('tasks').update({ owner_id: ids.Sanket }).eq('id', taskId).select('id');
@@ -88,8 +88,8 @@ describe('three-employee review scenario', () => {
     t = (await kartik.from('work_task_board').select('*').eq('id', taskId).single()).data!;
     expect(t.stage).toBe('Changes Requested');
     expect(t.owner_id).toBe(ids.Sanket);
-    n = await a.from('notifications').select('kind, body').eq('task_id', taskId).eq('kind', 'changes_requested');
-    expect(n.data?.[0].body).toBe('Add return rates by size');
+    const n3 = await a.from('notifications').select('kind, body').eq('task_id', taskId).eq('kind', 'changes_requested');
+    expect(n3.data?.[0].body).toBe('Add return rates by size');
 
     // 5. A makes the changes and logs another 30 minutes (timer path is tested separately).
     expect((await a.rpc('work_task_start', { p_task: taskId })).error).toBeNull();
@@ -187,6 +187,9 @@ describe('workflow rules', () => {
 
   it('assigning to several people makes one task each, and existing tasks keep working', async () => {
     const kartik = await login('Kartik');
+    const emp = await login('Zinia');
+    expect((await emp.rpc('work_task_create', createArgs({ p_owners: [ids.Sanket] }))).error?.message).toMatch(/Only admins/);
+    expect((await emp.rpc('work_task_create', createArgs({ p_owners: [ids.Zinia] }))).error).toBeNull();
     const r = await kartik.rpc('work_task_create', createArgs({ p_owners: [ids.Sanket, ids.Dev, ids.Sanket] }));
     expect(r.error).toBeNull();
     expect(r.data).toHaveLength(2);

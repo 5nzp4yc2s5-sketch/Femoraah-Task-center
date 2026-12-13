@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { requireMe } from '@/lib/session';
 import { createClient } from '@/lib/supabase/server';
 import { activeMembers, sortTasks } from '@/lib/data';
-import { FLAGS, PRIORITIES, STATUSES, type TaskRow } from '@/lib/types';
+import { FLAGS, PRIORITIES, PRIORITY_LABEL, STATUSES, type TaskRow } from '@/lib/types';
 import { isIsoDate } from '@/lib/format';
 import { Notice, PageHeader } from '@/components/ui';
 import { TaskTable } from '@/components/task-table';
@@ -85,7 +85,7 @@ export default async function TaskBoard({ searchParams }: { searchParams: Promis
         </select>
         <select name="priority" defaultValue={sp.priority ?? ''} className="input" aria-label="Priority">
           <option value="">Any priority</option>
-          {PRIORITIES.map((p) => <option key={p}>{p}</option>)}
+          {PRIORITIES.map((p) => <option key={p} value={p}>{PRIORITY_LABEL[p]}</option>)}
         </select>
         <select name="status" defaultValue={sp.status ?? ''} className="input" aria-label="Status">
           <option value="">Open statuses</option>

@@ -1,5 +1,7 @@
 export const STATUSES = ['To Do', 'Active', 'Blocked', 'Done'] as const;
 export const PRIORITIES = ['Critical', 'High', 'Medium', 'Low'] as const;
+/** Stored as Critical; shown as Urgent since Task & Time Management (Dec 2026). */
+export const PRIORITY_LABEL: Record<string, string> = { Critical: 'Urgent', High: 'High', Medium: 'Medium', Low: 'Low' };
 export const FREQUENCIES = ['Daily', 'Weekly', 'Monthly', 'Custom'] as const;
 export const FLAGS = ['Overdue', 'Blocked', 'Due soon', 'Stale', 'Due in 7 days', 'On track', 'Done'] as const;
 export const CAPACITY_STATUSES = ['Available', 'At Capacity', 'Overloaded', 'On Leave'] as const;

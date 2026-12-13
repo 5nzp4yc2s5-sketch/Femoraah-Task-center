@@ -4,7 +4,7 @@ import { requireManager } from '@/lib/session';
 import { createClient } from '@/lib/supabase/server';
 import { activeMembers, routinesFor, sortTasks } from '@/lib/data';
 import { fmtDate, friendlyError, isIsoDate } from '@/lib/format';
-import { FREQUENCIES, PRIORITIES, STATUSES, type CapacityStatus, type RoutineRow, type TaskRow } from '@/lib/types';
+import { FREQUENCIES, PRIORITIES, PRIORITY_LABEL, STATUSES, type CapacityStatus, type RoutineRow, type TaskRow } from '@/lib/types';
 import { PageHeader, SectionTitle, StatCard, Notice, EmptyState } from '@/components/ui';
 import { CapacityBadge, FlaggedStar, PriorityBadge, StatusBadge } from '@/components/badges';
 import { TaskTable } from '@/components/task-table';
@@ -246,7 +246,7 @@ export default async function ManagerDashboard({ searchParams }: { searchParams:
           <label className="label" htmlFor="f-priority">Priority</label>
           <select id="f-priority" name="priority" defaultValue={priority ?? ''} className="input">
             <option value="">Any priority</option>
-            {PRIORITIES.map((p) => <option key={p}>{p}</option>)}
+            {PRIORITIES.map((p) => <option key={p} value={p}>{PRIORITY_LABEL[p]}</option>)}
           </select>
         </div>
         <div>
@@ -284,7 +284,7 @@ export default async function ManagerDashboard({ searchParams }: { searchParams:
         <StatCard label="Due today" value={d.due_today} tone={d.due_today ? 'amber' : 'default'} href={qs('/tasks', { ...taskFilters, due: 'today' })} />
         <StatCard label="Due in next 7 days" value={d.due_next_7} tone={d.due_next_7 ? 'amber' : 'default'} href={qs('/tasks', { ...taskFilters, due: 'week' })} />
         <StatCard label="Stale" value={d.stale} tone={d.stale ? 'amber' : 'default'} hint="No update in 3+ days" href={qs('/tasks', { ...taskFilters, stale: '1' })} />
-        <StatCard label="Critical open" value={d.critical_open} href={qs('/tasks', { ...taskFilters, priority: 'Critical' })} />
+        <StatCard label="Urgent open" value={d.critical_open} href={qs('/tasks', { ...taskFilters, priority: 'Critical' })} />
         <StatCard label="Unassigned backlog" value={d.unassigned_backlog} href="/backlog" />
         <StatCard
           label="Routine completion rate"

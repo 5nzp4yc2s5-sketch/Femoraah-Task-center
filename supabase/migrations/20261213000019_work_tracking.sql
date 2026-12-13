@@ -338,6 +338,10 @@ begin
   if v_me is null then raise exception 'Not signed in' using errcode = '42501'; end if;
   if p_owners is null or cardinality(p_owners) = 0 then raise exception 'Choose who the task is for' using errcode = '23514'; end if;
   if cardinality(p_owners) > 30 then raise exception 'Choose at most 30 people' using errcode = '23514'; end if;
+  -- Employees create tasks for themselves; assigning work to other people is for admins.
+  if not private.is_manager() and exists (select 1 from unnest(p_owners) o where o is distinct from v_me) then
+    raise exception 'Only admins can assign tasks to other people' using errcode = '42501';
+  end if;
   if p_due is not null and p_start is not null and p_due < p_start then
     raise exception 'Due date cannot be before the start date' using errcode = '23514';
   end if;
@@ -387,7 +391,7 @@ begin
   if not found then raise exception 'Routine not found' using errcode = 'P0002'; end if;
   v_ids := public.work_task_create(coalesce(nullif(btrim(p_title), ''), r.title),
     concat_ws(E'\n\n', nullif(btrim(p_details), ''), 'From routine RTN-' || lpad(r.routine_no::text, 3, '0') || ': ' || r.title),
-    array[coalesce(p_owner, r.owner_id)], p_priority, private.today(), p_due, p_expected_minutes, p_reviewer,
+    array[coalesce(p_owner, case when private.is_manager() then r.owner_id else private.me() end)], p_priority, private.today(), p_due, p_expected_minutes, p_reviewer,
     null, null, '[]'::jsonb, p_routine);
   return v_ids[1];
 end $$;

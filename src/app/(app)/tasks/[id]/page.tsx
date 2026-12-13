@@ -12,20 +12,13 @@ import { FlagToggle, StatusSelect } from '@/components/status-select';
 import { Notice, SectionTitle } from '@/components/ui';
 import { addCollaboratorAction, removeCollaboratorAction, setArchivedAction, updateProgressAction, updateTaskAction } from '../actions';
 import { CoreFields, ProgressFields } from '../task-fields';
+import { todayIn, type Handover, type TimeEntryRow, type WorkTaskRow } from '@/lib/work';
+import { StageBadge } from '../../work/parts';
+import { buildTimeline, CommentsCard, LinksCard, Timeline, TimeCard, WorkflowCard, type Comment, type TaskLink, type TimeChange } from '../../work/task-sections';
 
 export const metadata = { title: 'Task' };
 
 type Activity = { at: string; kind: string; summary: string; actor_name: string | null };
-
-const KIND_DOT: Record<string, string> = {
-  assignment: 'bg-navy-700',
-  delegated_by: 'bg-navy-700',
-  blocker: 'bg-orange-500',
-  due_date: 'bg-amber-500',
-  start_date: 'bg-amber-500',
-  flagged: 'bg-amber-400',
-  progress: 'bg-slate-400',
-};
 
 export default async function TaskDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ created?: string }> }) {
   const { id } = await params;
@@ -36,12 +29,26 @@ export default async function TaskDetail({ params, searchParams }: { params: Pro
   const { data: task } = await supabase.from('task_board').select('*').eq('id', id).maybeSingle<TaskRow>();
   if (!task) notFound();
 
-  const [members, { data: collabs }, { data: activity, error: activityError }, backlog] = await Promise.all([
+  const [members, { data: collabs }, { data: activity, error: activityError }, backlog, wtRes, hoRes, cmRes, lkRes, teRes, tcRes, runRes] = await Promise.all([
     activeMembers(),
     supabase.from('task_collaborators').select('member_id, added_at').eq('task_id', id),
     supabase.from('task_activity').select('at, kind, summary, actor_name').eq('task_id', id).order('at', { ascending: false }).limit(200),
     task.backlog_item_id ? supabase.from('backlog_board').select('id, backlog_code').eq('id', task.backlog_item_id).maybeSingle() : Promise.resolve({ data: null }),
+    supabase.from('work_task_board').select('*').eq('id', id).maybeSingle<WorkTaskRow>(),
+    supabase.from('task_handovers').select('*').eq('task_id', id).order('id'),
+    supabase.from('task_comments').select('id, author_id, kind, body, created_at').eq('task_id', id).order('id'),
+    supabase.from('task_links').select('id, url, label, added_by, added_at').eq('task_id', id).is('removed_at', null).order('id'),
+    supabase.from('time_entry_board').select('*').eq('task_id', id).order('work_date', { ascending: false }).order('created_at', { ascending: false }),
+    supabase.from('time_entry_changes').select('*').eq('task_id', id).order('id'),
+    supabase.from('time_entry_board').select('*').eq('member_id', me.memberId).eq('is_running', true).maybeSingle<TimeEntryRow>(),
   ]);
+  const wt = wtRes.data;
+  const handovers = (hoRes.data ?? []) as Handover[];
+  const comments = (cmRes.data ?? []) as Comment[];
+  const links = (lkRes.data ?? []) as TaskLink[];
+  const entries = (teRes.data ?? []) as TimeEntryRow[];
+  const timeChanges = (tcRes.data ?? []) as TimeChange[];
+  const today = todayIn(me.timezone);
 
   const { data: allMembers } = await supabase.from('members').select('id, name');
   const nameOf = (mid: string | null) => allMembers?.find((m) => m.id === mid)?.name ?? (mid ? 'Former member' : '—');
@@ -50,7 +57,7 @@ export default async function TaskDetail({ params, searchParams }: { params: Pro
   const canProgress = canEdit || me.memberId === task.owner_id || collabIds.includes(me.memberId);
   const canArchive = me.isManager || me.memberId === task.created_by;
 
-  const history = (activity ?? []) as Activity[];
+  const history = buildTimeline((activity ?? []) as Activity[], handovers, comments, entries, timeChanges, nameOf);
 
   return (
     <div className="max-w-5xl">
@@ -63,7 +70,7 @@ export default async function TaskDetail({ params, searchParams }: { params: Pro
           <h1 className="text-xl font-semibold text-slate-900 sm:text-2xl">{task.title}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <FlagBadge flag={task.flag} />
-            {canProgress && !task.archived_at ? <StatusSelect id={task.id} status={task.status} blocker={task.blocker_reason} /> : <StatusBadge status={task.status} />}
+            {wt?.in_workflow ? <StageBadge stage={wt.stage} /> : canProgress && !task.archived_at ? <StatusSelect id={task.id} status={task.status} blocker={task.blocker_reason} /> : <StatusBadge status={task.status} />}
             <PriorityBadge priority={task.priority} />
             {canProgress && !task.archived_at ? (
               <FlagToggle id={task.id} on={task.is_flagged} />
@@ -94,6 +101,7 @@ export default async function TaskDetail({ params, searchParams }: { params: Pro
 
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="space-y-5 lg:col-span-2">
+          {wt && <WorkflowCard t={wt} meId={me.memberId} isManager={me.isManager} members={members} nameOf={nameOf} handovers={handovers} />}
           <dl className="card grid grid-cols-2 gap-x-4 gap-y-3 p-5 text-sm sm:grid-cols-3">
             {[
               ['Assigned To', task.owner_name],
@@ -136,7 +144,10 @@ export default async function TaskDetail({ params, searchParams }: { params: Pro
             </div>
           </dl>
 
-          {canProgress && !task.archived_at && (
+          {wt && <TimeCard t={wt} meId={me.memberId} isManager={me.isManager} entries={entries} today={today} running={runRes.data ?? null} />}
+          {wt && <CommentsCard taskId={task.id} comments={comments} nameOf={nameOf} canComment={!task.archived_at} />}
+
+          {canProgress && !task.archived_at && !wt?.in_workflow && (
             <section className="card p-5">
               <h2 className="mb-3 font-semibold text-slate-900">Update progress</h2>
               <ActionForm action={updateProgressAction} className="space-y-4">
@@ -161,8 +172,16 @@ export default async function TaskDetail({ params, searchParams }: { params: Pro
         </div>
 
         <aside className="space-y-5">
+          {wt && (
+            <LinksCard
+              taskId={task.id}
+              links={links}
+              canAdd={!task.archived_at && wt.stage !== 'Closed'}
+              canRemove={(l) => me.isManager || [l.added_by, task.owner_id, task.assigned_by].includes(me.memberId)}
+            />
+          )}
           <section className="card p-5">
-            <h2 className="mb-2 font-semibold text-slate-900">Collaborators</h2>
+            <h2 className="mb-2 font-semibold text-slate-900">People involved</h2>
             {collabIds.length === 0 && <p className="text-sm text-slate-500">None. Collaborators can see and update progress.</p>}
             <ul className="space-y-1.5">
               {collabIds.map((cid) => (
@@ -187,20 +206,9 @@ export default async function TaskDetail({ params, searchParams }: { params: Pro
           </section>
 
           <section className="card p-5">
-            <SectionTitle>History</SectionTitle>
+            <SectionTitle>Activity history</SectionTitle>
             {activityError && <p className="text-sm text-red-700">Could not load the history.</p>}
-            {history.length === 0 && !activityError && <p className="text-sm text-slate-500">No changes recorded yet.</p>}
-            <ol className="space-y-3">
-              {history.map((h, i) => (
-                <li key={i} className="flex gap-2.5 text-sm">
-                  <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${KIND_DOT[h.kind] ?? 'bg-slate-300'}`} aria-hidden />
-                  <div>
-                    <div className="text-slate-800">{h.summary}</div>
-                    <div className="text-xs text-slate-500">{h.actor_name ?? 'System'} · <LocalTime iso={h.at} /></div>
-                  </div>
-                </li>
-              ))}
-            </ol>
+            <Timeline items={history} />
           </section>
         </aside>
       </div>
