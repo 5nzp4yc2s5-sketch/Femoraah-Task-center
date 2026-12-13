@@ -60,6 +60,8 @@ export async function resetData(): Promise<void> {
     delete from public.fin_events; delete from public.fin_transactions; delete from public.fin_payables; delete from public.fin_receivables;
     delete from public.fin_loans; delete from public.fin_balances; delete from public.fin_accounts; delete from public.finance_access;
     update public.fin_settings set min_cash_paise = 0, large_debit_paise = 0;
+    delete from public.notifications; delete from public.time_entry_changes; delete from public.time_entries;
+    delete from public.task_comments; delete from public.task_links; delete from public.task_handovers;
     delete from public.task_collaborators; delete from public.task_updates; delete from public.task_assignments;
     update public.backlog_items set task_id = null, status = 'Pending', approval = 'Pending';
     delete from public.tasks; delete from public.backlog_items;
@@ -69,6 +71,7 @@ export async function resetData(): Promise<void> {
     delete from public.attendance_sessions; delete from public.attendance_records;
     delete from public.credential_events; delete from public.credential_access; delete from public.credential_secrets; delete from public.credentials;
     delete from public.admin_area_grants; delete from public.work_sheets;
+    delete from public.work_projects;
     delete from public.member_teams; delete from public.schedule_defaults; delete from public.teams;
     delete from public.quote_days; delete from public.company_profile;
     update public.app_settings set late_logout_flag_minutes = null, long_break_grace_minutes = 10, repeat_flag_count = 3;
