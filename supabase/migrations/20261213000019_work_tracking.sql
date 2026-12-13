@@ -920,7 +920,31 @@ create policy time_entry_changes_read on public.time_entry_changes for select to
 create policy notifications_read on public.notifications for select to authenticated
   using (member_id = private.me());
 
--- Writes only through the functions above.
+-- Writes only through the functions above, and only for signed-in people.
+revoke execute on function
+  public.task_stage(text, public.task_status),
+  public.work_task_create(text, text, uuid[], public.task_priority, date, date, int, uuid, uuid, uuid, jsonb, uuid),
+  public.routine_to_task(uuid, text, text, uuid, public.task_priority, date, int, uuid),
+  public.work_task_start(uuid),
+  public.work_task_submit(uuid, uuid, text),
+  public.work_task_request_changes(uuid, text),
+  public.work_task_approve(uuid, uuid, text),
+  public.work_task_forward(uuid, uuid, text),
+  public.work_task_complete(uuid, text),
+  public.work_task_close(uuid, text),
+  public.work_task_reopen(uuid, uuid, text),
+  public.work_task_comment(uuid, text),
+  public.work_task_add_link(uuid, text, text),
+  public.work_task_remove_link(bigint),
+  public.time_log(uuid, text, text, date, int, time, time, uuid, text),
+  public.timer_start(uuid, text, uuid),
+  public.timer_stop(text),
+  public.time_entry_edit(uuid, date, int, text, text, text),
+  public.time_entry_void(uuid, text),
+  public.work_reminders_refresh(),
+  public.notifications_mark_read(uuid[]),
+  public.work_project_save(uuid, text, uuid, boolean)
+from public, anon;
 grant execute on function
   public.task_stage(text, public.task_status),
   public.work_task_create(text, text, uuid[], public.task_priority, date, date, int, uuid, uuid, uuid, jsonb, uuid),
