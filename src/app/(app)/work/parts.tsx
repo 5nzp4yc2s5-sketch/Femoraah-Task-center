@@ -102,7 +102,7 @@ export function Avatar({ name, size = 'md' }: { name: string | null; size?: 'sm'
 export function WorkCard({ t, meId, hint }: { t: WorkTaskRow; meId: string; hint?: React.ReactNode }) {
   const late = t.days_left !== null && t.days_left < 0 && t.status !== 'Done';
   return (
-    <Link href={`/tasks/${t.id}`} className="card fade-up group block p-4 transition-all hover:-translate-y-px hover:border-line-strong hover:shadow-sm">
+    <Link href={`/tasks/${t.id}`} className="card fade-up group block min-w-0 p-4 transition-all hover:-translate-y-px hover:border-line-strong hover:shadow-sm">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="text-[11px] tabular-nums text-slate-400">{t.task_code}{t.project_name ? ` · ${t.project_name}` : ''}</div>
@@ -110,7 +110,7 @@ export function WorkCard({ t, meId, hint }: { t: WorkTaskRow; meId: string; hint
         </div>
         <StageBadge stage={t.stage} />
       </div>
-      <div className="mt-3"><StageTrack stage={t.stage} compact /></div>
+      <div className="mt-3 max-w-xs"><StageTrack stage={t.stage} compact /></div>
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
         <PriorityBadge priority={t.priority} />
         {t.due_date && <span className={late ? 'font-semibold text-red-700' : ''}>Due {fmtDate(t.due_date)}</span>}
