@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { requireMe } from '@/lib/session';
 import { createClient } from '@/lib/supabase/server';
 import { fmtDate, friendlyError } from '@/lib/format';
-import { PRIORITIES, type BacklogRow, type CapacityStatus, type TeamRow } from '@/lib/types';
+import { PRIORITIES, PRIORITY_LABEL, type BacklogRow, type CapacityStatus, type TeamRow } from '@/lib/types';
 import { BacklogStatusBadge, CapacityBadge, PriorityBadge } from '@/components/badges';
 import { EmptyState, Notice, PageHeader } from '@/components/ui';
 
@@ -117,7 +117,7 @@ export default async function Backlog({ searchParams }: { searchParams: Promise<
         <input name="q" defaultValue={term} placeholder="Search title or BCK ID…" className="input w-full sm:w-64" aria-label="Search title or BCK ID" />
         <select name="priority" defaultValue={priority} className="input w-auto" aria-label="Priority">
           <option value="">Any priority</option>
-          {PRIORITIES.map((p) => <option key={p}>{p}</option>)}
+          {PRIORITIES.map((p) => <option key={p} value={p}>{PRIORITY_LABEL[p]}</option>)}
         </select>
         <button className="btn-secondary" type="submit">Apply</button>
         {hasFilters && <Link href={clearHref} className="btn-ghost">Clear</Link>}

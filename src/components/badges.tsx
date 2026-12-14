@@ -1,4 +1,4 @@
-import type { CapacityStatus, Flag, Priority, TaskStatus } from '@/lib/types';
+import { PRIORITY_LABEL, type CapacityStatus, type Flag, type Priority, type TaskStatus } from '@/lib/types';
 
 const base = 'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium';
 
@@ -30,7 +30,7 @@ export function PriorityBadge({ priority }: { priority: Priority }) {
           <span key={i} className={`w-[3px] rounded-[1px] ${i < p.bars ? p.bar : 'bg-slate-200'}`} style={{ height: 5 + i * 3 }} />
         ))}
       </span>
-      {priority}
+      {PRIORITY_LABEL[priority] ?? priority}
     </span>
   );
 }
