@@ -19,16 +19,22 @@ export default async function TaskBoard({ searchParams }: { searchParams: Promis
   const supabase = await createClient();
   const members = await activeMembers();
 
-  let q = supabase.from('task_board').select('*');
+  // work_task_board is task_board plus the workflow stage, so completed-but-not-closed tasks can be found and closed here.
+  let q = supabase.from('work_task_board').select('*');
   q = sp.archived === '1' ? q.not('archived_at', 'is', null) : q.is('archived_at', null);
   const scope = sp.scope ?? 'all';
   if (scope === 'mine') q = q.eq('owner_id', me.memberId);
   if (scope === 'assigned') q = q.eq('assigned_by', me.memberId).neq('owner_id', me.memberId);
+  // Done but never closed: the old backlog to clear with the Close tick.
+  if (scope === 'toclose') {
+    q = q.eq('stage', 'Completed');
+    if (!me.isManager) q = q.or(`owner_id.eq.${me.memberId},assigned_by.eq.${me.memberId},created_by.eq.${me.memberId}`);
+  }
   if (sp.owner && UUID.test(sp.owner)) q = q.eq('owner_id', sp.owner);
   if (sp.delegated && UUID.test(sp.delegated)) q = q.eq('assigned_by', sp.delegated);
   if (sp.priority && (PRIORITIES as readonly string[]).includes(sp.priority)) q = q.eq('priority', sp.priority);
   if (sp.status && (STATUSES as readonly string[]).includes(sp.status)) q = q.eq('status', sp.status);
-  else if (sp.done !== '1' && !sp.flag) q = q.neq('status', 'Done');
+  else if (sp.done !== '1' && !sp.flag && scope !== 'toclose') q = q.neq('status', 'Done');
   if (sp.flag && (FLAGS as readonly string[]).includes(sp.flag)) q = q.eq('flag', sp.flag);
   if (sp.due === 'overdue') q = q.lt('days_left', 0);
   if (sp.due === 'today') q = q.eq('days_left', 0);
@@ -71,7 +77,13 @@ export default async function TaskBoard({ searchParams }: { searchParams: Promis
         {tab('all', me.isManager ? 'Everyone' : 'All I can see')}
         {tab('mine', 'Mine')}
         {tab('assigned', 'Delegated by me')}
+        {tab('toclose', 'Done, not closed')}
       </div>
+      {scope === 'toclose' && (
+        <p className="mb-3 text-sm text-slate-600">
+          These tasks are done but still open. Press <span className="font-medium text-green-700">✓ Close</span> on each one to close it. Closed tasks leave this list.
+        </p>
+      )}
       <form className="card mb-4 grid grid-cols-2 gap-2 p-3 sm:grid-cols-3 lg:grid-cols-8" role="search">
         <input type="hidden" name="scope" value={scope} />
         <input name="q" defaultValue={sp.q} placeholder="Search title or ID (TSK-012)…" className="input col-span-2 lg:col-span-2" aria-label="Search" />

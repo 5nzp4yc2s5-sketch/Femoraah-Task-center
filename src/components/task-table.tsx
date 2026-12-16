@@ -4,6 +4,7 @@ import { daysLeftLabel, fmtDate } from '@/lib/format';
 import { FlagBadge, FlaggedStar, PriorityBadge, ProgressBar, StatusBadge, flagStyles } from './badges';
 import { LocalTime } from './local-time';
 import { StatusSelect } from './status-select';
+import { CloseTick, ClosedMark } from './close-tick';
 import { EmptyState } from './ui';
 
 function DaysLeft({ row }: { row: TaskRow }) {
@@ -32,6 +33,13 @@ function canChangeStatus(row: TaskRow, me?: Viewer) {
   return me.isManager || [row.owner_id, row.created_by, row.assigned_by].includes(me.memberId);
 }
 
+/** Completed but not yet closed: the same people who can close it on the task page get a one-tap tick. */
+function CloseCell({ row, me }: { row: TaskRow; me?: Viewer }) {
+  if (row.stage === 'Closed') return <ClosedMark />;
+  if (row.status === 'Done' && row.stage === 'Completed' && canChangeStatus(row, me)) return <CloseTick id={row.id} title={row.title} />;
+  return null;
+}
+
 /** The Task Board's source columns, with spreadsheet-style row colouring by flag. */
 export function TaskTable({
   rows,
@@ -52,7 +60,7 @@ export function TaskTable({
       {/* Phones: cards */}
       <ul className="space-y-2 md:hidden">
         {rows.map((r) => (
-          <li key={r.id}>
+          <li key={r.id} className="relative">
             <Link href={`/tasks/${r.id}`} className={`card block border-l-[3px] p-3.5 ${flagBorder(r.flag)} ${r.status === 'Done' ? 'opacity-75' : ''}`}>
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
@@ -76,7 +84,11 @@ export function TaskTable({
               {(r.progress_note || (r.status === 'Blocked' && r.blocker_reason)) && (
                 <p className="mt-1.5 text-xs text-slate-600"><NoteOrBlocker row={r} /></p>
               )}
+              {r.status === 'Done' && (r.stage === 'Completed' || r.stage === 'Closed') && <div className="h-6" aria-hidden />}
             </Link>
+            {r.status === 'Done' && (r.stage === 'Completed' || r.stage === 'Closed') && (
+              <div className="absolute bottom-3 right-3.5"><CloseCell row={r} me={me} /></div>
+            )}
           </li>
         ))}
       </ul>
@@ -115,7 +127,12 @@ export function TaskTable({
                 <td className="whitespace-nowrap">{r.owner_name}</td>
                 {!compact && <td className="whitespace-nowrap text-slate-600">{r.assigned_by_name}</td>}
                 <td><PriorityBadge priority={r.priority} /></td>
-                <td>{canChangeStatus(r, me) ? <StatusSelect id={r.id} status={r.status} blocker={r.blocker_reason} /> : <StatusBadge status={r.status} />}</td>
+                <td>
+                  <div className="flex items-center gap-1.5">
+                    {canChangeStatus(r, me) && (r.stage !== 'Closed' || me?.isManager) ? <StatusSelect id={r.id} status={r.status} blocker={r.blocker_reason} /> : <StatusBadge status={r.status} />}
+                    <CloseCell row={r} me={me} />
+                  </div>
+                </td>
                 {!compact && <td className="whitespace-nowrap tabular-nums">{fmtDate(r.start_date)}</td>}
                 <td className="whitespace-nowrap tabular-nums">{fmtDate(r.due_date)}</td>
                 <td><ProgressBar value={r.percent_complete} /></td>

@@ -8,6 +8,7 @@ import { LocalTime } from '@/components/local-time';
 import { QuickLog, RunningTimer } from './quick-log';
 import { WorkCard } from './parts';
 import { TimeEntryItem } from './task-sections';
+import { CloseTick } from '@/components/close-tick';
 
 export const metadata = { title: 'My Work' };
 
@@ -135,7 +136,7 @@ export default async function MyWork({ searchParams }: { searchParams: Promise<{
             {myTasks.length === 0 && <EmptyState title="Nothing on your plate" body="Tasks assigned to you, and tasks sent back to you after review, appear here." />}
             <Group title="In progress" rows={inProgress} meId={me.memberId} />
             <Group title="Ready to start" rows={toStart} meId={me.memberId} hint={(t) => (t.stage === 'Changes Requested' ? <span className="font-medium text-amber-700">Changes requested</span> : t.stage === 'Approved' ? <span className="font-medium text-teal-700">Approved, your turn</span> : null)} />
-            <Group title="Completed, waiting to be closed" rows={toClose} meId={me.memberId} />
+            <Group title="Completed, waiting to be closed" rows={toClose} meId={me.memberId} closable />
           </div>
         )}
 
@@ -180,13 +181,22 @@ export default async function MyWork({ searchParams }: { searchParams: Promise<{
   );
 }
 
-function Group({ title, rows, meId, hint }: { title: string; rows: WorkTaskRow[]; meId: string; hint?: (t: WorkTaskRow) => React.ReactNode }) {
+function Group({ title, rows, meId, hint, closable }: { title: string; rows: WorkTaskRow[]; meId: string; hint?: (t: WorkTaskRow) => React.ReactNode; closable?: boolean }) {
   if (!rows.length) return null;
   return (
     <section>
       <h3 className="mb-2 text-sm font-semibold text-slate-700">{title} <span className="font-normal text-slate-400">{rows.length}</span></h3>
       <div className="grid gap-3 md:grid-cols-2">
-        {rows.map((t) => <WorkCard key={t.id} t={t} meId={meId} hint={hint?.(t)} />)}
+        {rows.map((t) =>
+          closable ? (
+            <div key={t.id} className="flex min-w-0 flex-col gap-1.5">
+              <WorkCard t={t} meId={meId} hint={hint?.(t)} />
+              <div className="flex justify-end"><CloseTick id={t.id} title={t.title} /></div>
+            </div>
+          ) : (
+            <WorkCard key={t.id} t={t} meId={meId} hint={hint?.(t)} />
+          ),
+        )}
       </div>
     </section>
   );

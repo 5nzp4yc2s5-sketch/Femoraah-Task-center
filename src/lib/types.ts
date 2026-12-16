@@ -61,6 +61,9 @@ export interface TaskRow {
   is_flagged: boolean;
   updated_at: string;
   days_since_update: number;
+  /** Workflow stage, present when the row comes from work_task_board. */
+  stage?: string | null;
+  closed_at?: string | null;
 }
 
 export interface BacklogRow {
