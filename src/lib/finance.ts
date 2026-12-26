@@ -230,6 +230,34 @@ export function plusDays(d: string, n: number): string {
   return t.toISOString().slice(0, 10);
 }
 
+/** First day of the month `offset` months from the month of `d`, and the first day of the month after it. */
+export function monthBounds(d: string, offset = 0): { start: string; end: string } {
+  const y = Number(d.slice(0, 4));
+  const m = Number(d.slice(5, 7)) - 1 + offset;
+  const first = new Date(Date.UTC(y, m, 1));
+  const next = new Date(Date.UTC(y, m + 1, 1));
+  return { start: first.toISOString().slice(0, 10), end: next.toISOString().slice(0, 10) };
+}
+
+/** Month name for a YYYY-MM-DD date, e.g. "December". */
+export function monthName(d: string): string {
+  return new Intl.DateTimeFormat('en-IN', { month: 'long', timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`));
+}
+
+export type PayableType = 'emi' | 'card' | 'other';
+export const PAYABLE_TYPES: { key: PayableType; label: string }[] = [
+  { key: 'emi', label: 'EMIs' },
+  { key: 'card', label: 'Card bills' },
+  { key: 'other', label: 'Other payments' },
+];
+
+/** EMIs (from a loan), credit card bills, or everything else. */
+export function payableType(p: { loan_id: string | null; category: string }): PayableType {
+  if (p.loan_id || p.category === 'loan_emi') return 'emi';
+  if (p.category === 'credit_card') return 'card';
+  return 'other';
+}
+
 /** Same as Postgres date + interval 'n months': the day is kept, or the month's last day used. */
 export function plusMonths(d: string, n: number): string {
   const [y, m, day] = d.split('-').map(Number);

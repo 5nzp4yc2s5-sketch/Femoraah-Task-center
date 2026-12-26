@@ -2,14 +2,14 @@ import Link from 'next/link';
 import { requireFinance } from '@/lib/session';
 import { createClient } from '@/lib/supabase/server';
 import { fmtDate } from '@/lib/format';
-import { OUT_CATEGORIES, PAYABLE_FILTERS, PRIORITIES, PRIORITY_RANK, daysBetween, inr, payableStatus, todayIn, type PayPriority } from '@/lib/finance';
+import { OUT_CATEGORIES, PAYABLE_FILTERS, PAYABLE_TYPES, PRIORITIES, PRIORITY_RANK, daysBetween, inr, monthBounds, monthName, payableStatus, payableType, todayIn, type PayPriority, type PayableType } from '@/lib/finance';
 import { EmptyState, Notice, PageHeader } from '@/components/ui';
 import { loadAccounts, loadPayables, refreshPlans } from '../data';
 import { Money, PriorityTag, ToneBadge, accountName, categoryName } from '../parts';
 
 export const metadata = { title: 'Payments due' };
 
-type SP = { status?: string; priority?: string; category?: string; account?: string; q?: string; sort?: string };
+type SP = { status?: string; priority?: string; category?: string; account?: string; q?: string; sort?: string; month?: string; type?: string };
 const UUID = /^[0-9a-f-]{36}$/i;
 const ROW: Record<string, string> = { red: 'bg-red-50/70', amber: 'bg-amber-50/70', green: '', grey: 'text-slate-500', blue: '' };
 
@@ -28,10 +28,32 @@ export default async function PayablesPage({ searchParams }: { searchParams: Pro
   const account = sp.account && UUID.test(sp.account) ? sp.account : '';
   const term = (sp.q ?? '').trim().toLowerCase().slice(0, 80);
   const sort = sp.sort === 'priority' || sp.sort === 'amount' ? sp.sort : 'due';
+  const month = sp.month === 'this' || sp.month === 'next' ? sp.month : '';
+  const type = PAYABLE_TYPES.some((t) => t.key === sp.type) ? (sp.type as PayableType) : '';
+  const thisMonth = monthBounds(today, 0);
+  const nextMonth = monthBounds(today, 1);
+  const thisLabel = monthName(thisMonth.start);
+  const nextLabel = monthName(nextMonth.start);
+
+  // Links that change one filter and keep the rest.
+  const link = (over: Partial<SP>) => {
+    const q = new URLSearchParams();
+    const merged: SP = { status: status === 'open' ? '' : status, priority, category, account, q: sp.q ?? '', sort: sort === 'due' ? '' : sort, month, type, ...over };
+    for (const [k, v] of Object.entries(merged)) if (v) q.set(k, String(v));
+    const qs = q.toString();
+    return qs ? `/finance/payables?${qs}` : '/finance/payables';
+  };
 
   const withStatus = all.map((p) => ({ p, s: payableStatus(p, today), left: p.amount_paise - p.paid_paise }));
-  const rows = withStatus
+  const inMonth = (p: (typeof all)[number]) => {
+    const open = p.state === 'open' || p.state === 'scheduled' || p.state === 'on_hold';
+    if (month === 'this') return (p.due_date >= thisMonth.start && p.due_date < thisMonth.end) || (open && p.due_date < thisMonth.start);
+    if (month === 'next') return p.due_date >= nextMonth.start && p.due_date < nextMonth.end;
+    return true;
+  };
+  const beforeType = withStatus
     .filter(({ p, s }) => {
+      if (!inMonth(p)) return false;
       const open = p.state === 'open' || p.state === 'scheduled' || p.state === 'on_hold';
       if (status === 'open' && !open) return false;
       if (status === 'attention' && !(open && p.state !== 'on_hold' && (s.key === 'overdue' || s.key === 'partial' || daysBetween(today, p.due_date) <= 3))) return false;
@@ -41,14 +63,23 @@ export default async function PayablesPage({ searchParams }: { searchParams: Pro
       if (account && p.account_id !== account) return false;
       if (term && ![p.title, p.payee, p.notes].join(' ').toLowerCase().includes(term)) return false;
       return true;
-    })
+    });
+  const live = (r: (typeof beforeType)[number]) => r.p.state !== 'cancelled' && r.p.state !== 'paid';
+  const byType = PAYABLE_TYPES.map((t) => {
+    const these = beforeType.filter((r) => payableType(r.p) === t.key);
+    return { ...t, count: these.filter(live).length, left: these.filter(live).reduce((s, r) => s + r.left, 0) };
+  });
+  const rows = beforeType
+    .filter((r) => !type || payableType(r.p) === type)
     .sort((a, b) => {
       if (sort === 'priority') return PRIORITY_RANK[a.p.priority] - PRIORITY_RANK[b.p.priority] || a.p.due_date.localeCompare(b.p.due_date);
       if (sort === 'amount') return b.left - a.left;
       return a.p.due_date.localeCompare(b.p.due_date) || PRIORITY_RANK[a.p.priority] - PRIORITY_RANK[b.p.priority];
     });
   const total = rows.filter((r) => r.p.state !== 'cancelled' && r.p.state !== 'paid').reduce((s, r) => s + r.left, 0);
-  const hasFilters = Boolean(priority || category || account || term || status !== 'open' || sort !== 'due');
+  const hasFilters = Boolean(priority || category || account || term || status !== 'open' || sort !== 'due' || month || type);
+  const groups = type ? [{ key: type, label: PAYABLE_TYPES.find((t) => t.key === type)!.label, rows }] : PAYABLE_TYPES.map((t) => ({ key: t.key, label: t.label, rows: rows.filter((r) => payableType(r.p) === t.key) })).filter((g) => g.rows.length > 0);
+  const chip = (on: boolean) => `rounded-full border px-3 py-1.5 text-sm font-medium transition ${on ? 'border-navy-800 bg-navy-800 text-white' : 'border-line bg-white text-slate-700 hover:border-navy-600/40'}`;
 
   return (
     <>
@@ -58,7 +89,25 @@ export default async function PayablesPage({ searchParams }: { searchParams: Pro
         actions={<Link href="/finance/payables/new" className="btn-primary whitespace-nowrap">Add a payment due</Link>}
       />
 
+      <div className="mb-3 flex flex-wrap items-center gap-2" aria-label="Month">
+        <Link href={link({ month: 'this' })} className={chip(month === 'this')} aria-current={month === 'this' ? 'true' : undefined}>This month ({thisLabel})</Link>
+        <Link href={link({ month: 'next' })} className={chip(month === 'next')} aria-current={month === 'next' ? 'true' : undefined}>Next month ({nextLabel})</Link>
+        <Link href={link({ month: '' })} className={chip(month === '')} aria-current={month === '' ? 'true' : undefined}>All dates</Link>
+      </div>
+
+      <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {byType.map((t) => (
+          <Link key={t.key} href={link({ type: type === t.key ? '' : t.key })} className={`card block p-4 transition hover:border-navy-600/40 ${type === t.key ? 'ring-2 ring-navy-800' : ''}`} aria-current={type === t.key ? 'true' : undefined}>
+            <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t.label}</div>
+            <div className="mt-1 text-2xl font-semibold tabular-nums text-navy-900">{inr(t.left)}</div>
+            <div className="mt-1 text-xs text-slate-500">{t.count} still to pay{type === t.key ? ' · showing only these, tap to show all' : ''}</div>
+          </Link>
+        ))}
+      </div>
+
       <form className="card mb-4 grid grid-cols-2 gap-2 p-3 sm:grid-cols-3 lg:grid-cols-6" role="search">
+        {month && <input type="hidden" name="month" value={month} />}
+        {type && <input type="hidden" name="type" value={type} />}
         <input name="q" defaultValue={sp.q} placeholder="Search title, payee or notes…" className="input col-span-2" aria-label="Search payments" />
         <select name="status" defaultValue={status} className="input col-span-2 sm:col-span-1" aria-label="Status">
           {PAYABLE_FILTERS.map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}
@@ -107,8 +156,14 @@ export default async function PayablesPage({ searchParams }: { searchParams: Pro
             <thead>
               <tr><th>Due</th><th>Payment</th><th>Priority</th><th>Category</th><th className="text-right">Amount</th><th className="text-right">Still to pay</th><th>Status</th></tr>
             </thead>
-            <tbody>
-              {rows.map(({ p, s, left }) => (
+            {groups.map((g) => (
+            <tbody key={g.key}>
+              <tr className="bg-navy-50">
+                <th colSpan={5} className="text-left text-sm font-semibold text-navy-900">{g.label}</th>
+                <th className="text-right text-sm font-semibold text-navy-900"><Money paise={g.rows.filter(live).reduce((s, r) => s + r.left, 0)} /></th>
+                <th className="text-xs font-normal text-slate-500">{g.rows.filter(live).length} to pay</th>
+              </tr>
+              {g.rows.map(({ p, s, left }) => (
                 <tr key={p.id} className={ROW[s.tone]}>
                   <td className="whitespace-nowrap text-sm">
                     {fmtDate(p.due_date)}
@@ -128,6 +183,7 @@ export default async function PayablesPage({ searchParams }: { searchParams: Pro
                 </tr>
               ))}
             </tbody>
+            ))}
           </table>
         </div>
       )}
