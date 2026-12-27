@@ -3,13 +3,13 @@ import type { ReactNode } from 'react';
 
 export function PageHeader({ title, subtitle, actions, children }: { title: string; subtitle?: ReactNode; actions?: ReactNode; children?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-7 flex flex-col gap-4 border-b border-line/80 pb-5 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px] sm:leading-9">{title}</h1>
-        {subtitle && <p className="mt-1.5 max-w-2xl text-sm text-slate-600">{subtitle}</p>}
+        <h1 className="text-[25px] font-semibold leading-tight tracking-[-0.035em] text-slate-950 sm:text-[30px] sm:leading-9">{title}</h1>
+        {subtitle && <p className="mt-2 max-w-2xl text-[13px] leading-5 text-slate-500">{subtitle}</p>}
         {children}
       </div>
-      {actions && <div className="flex flex-wrap gap-2 sm:shrink-0">{actions}</div>}
+      {actions && <div className="flex flex-wrap gap-2 sm:shrink-0 sm:pb-0.5">{actions}</div>}
     </div>
   );
 }
@@ -57,8 +57,8 @@ export function EmptyState({ title, body, action }: { title: string; body?: stri
 
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="mb-3 mt-9 flex items-end justify-between gap-3">
-      <h2 className="text-[15px] font-semibold text-slate-900">{children}</h2>
+    <div className="mb-3 mt-8 flex items-end justify-between gap-3">
+      <h2 className="text-[14px] font-semibold tracking-[-0.01em] text-slate-900">{children}</h2>
       {action && <div className="shrink-0 text-sm">{action}</div>}
     </div>
   );
