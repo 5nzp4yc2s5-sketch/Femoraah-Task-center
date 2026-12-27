@@ -110,7 +110,7 @@ export default async function BankEmailsPage({ searchParams }: { searchParams: P
           <div className="card max-w-2xl space-y-3 p-4">
             <h2 className="text-base font-semibold text-navy-900">Connect the mailbox that gets your bank alerts</h2>
             <ol className="list-decimal space-y-1 pl-5 text-sm text-slate-700">
-              <li>Google asks you to sign in and allow <strong>read-only</strong> access to Gmail.</li>
+              <li>Google asks you to sign in and allow <strong>read-only</strong> access to Gmail, and to your calendar for the Control Center (optional).</li>
               <li>The app then looks only at emails from your bank&apos;s alert addresses (HDFC Bank to start with).</li>
               <li>Each alert becomes a transaction marked &quot;to check&quot;, and the available balance in an alert updates that bank&apos;s balance.</li>
             </ol>
@@ -145,6 +145,12 @@ export default async function BankEmailsPage({ searchParams }: { searchParams: P
                   <input type="hidden" name="connection" value={c.id} />
                   <SubmitButton className="btn-secondary" pendingText="Reading again…">Read again</SubmitButton>
                 </ActionForm>
+                {me.isAdmin && (
+                  <form method="get" action="/api/finance/gmail/start" title="Sign in to Google again with this same account to allow read-only calendar access for the Control Center. What was already read stays.">
+                    <input type="hidden" name="from" value={plusDays(today, -30)} />
+                    <button type="submit" className="btn-secondary" disabled={!configured}>Reconnect Google</button>
+                  </form>
+                )}
                 {me.isAdmin && (
                   <ConfirmAction
                     action={disconnectAction}

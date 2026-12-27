@@ -121,7 +121,7 @@ export function RevealControls({ id, name, canManage, disabled }: { id: string; 
         ref={dialog}
         onClose={close}
         aria-labelledby={`reveal-${id}`}
-        className="m-auto w-[min(30rem,calc(100vw-2rem))] rounded-xl p-0 shadow-xl backdrop:bg-slate-900/40"
+        className="modal w-[min(30rem,calc(100vw-2rem))] bg-surface"
       >
         <div className="p-5">
           <h2 id={`reveal-${id}`} className="text-base font-semibold text-slate-900">

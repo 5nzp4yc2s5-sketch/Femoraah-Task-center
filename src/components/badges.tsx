@@ -1,6 +1,6 @@
 import { PRIORITY_LABEL, type CapacityStatus, type Flag, type Priority, type TaskStatus } from '@/lib/types';
 
-const base = 'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium';
+const base = 'inline-flex h-[22px] items-center gap-1.5 whitespace-nowrap rounded-md px-1.5 text-xs font-medium ring-1 ring-inset ring-black/[0.04]';
 
 const statusStyles: Record<TaskStatus, string> = {
   'To Do': 'bg-slate-100 text-slate-700',

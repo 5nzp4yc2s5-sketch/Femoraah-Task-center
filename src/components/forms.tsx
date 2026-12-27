@@ -3,6 +3,7 @@
 import { createContext, startTransition, useActionState, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useFormStatus } from 'react-dom';
 import type { ActionState } from '@/lib/types';
+import { toast } from './toast';
 
 type Action = (prev: ActionState, formData: FormData) => Promise<ActionState>;
 
@@ -39,12 +40,12 @@ export function ActionForm({
       }}
     >
       {state?.error && (
-        <p role="alert" className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+        <p role="alert" className="mb-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-[13.5px] text-red-800">
           {state.error}
         </p>
       )}
       {state?.ok && (
-        <p role="status" className="mb-3 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">
+        <p role="status" className="mb-3 rounded-md border border-green-200 bg-green-50 px-3 py-2 text-[13.5px] text-green-800">
           {state.ok}
         </p>
       )}
@@ -98,7 +99,10 @@ export function ConfirmAction({
     else dialog.current?.close();
   }, [open]);
   useEffect(() => {
-    if (state?.ok) setOpen(false);
+    if (state?.ok) {
+      setOpen(false);
+      toast(state.ok);
+    }
   }, [state]);
   return (
     <>
@@ -109,7 +113,7 @@ export function ConfirmAction({
       <dialog
         ref={dialog}
         onClose={() => setOpen(false)}
-        className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-xl p-0 shadow-xl backdrop:bg-slate-900/40"
+        className="modal w-[min(28rem,calc(100vw-2rem))] bg-surface"
       >
         <form action={formAction} className="p-5">
           <h2 className="text-base font-semibold text-slate-900">{title}</h2>
