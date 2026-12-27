@@ -5,11 +5,12 @@ import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 
 type Group = 'Work' | 'Finance' | 'People' | 'Workspace';
-type Item = { href: string; label: string; icon: string; group: Group; managerOnly?: boolean; settingsOnly?: boolean; financeOnly?: boolean; exact?: boolean };
+type Item = { href: string; label: string; icon: string; group: Group; managerOnly?: boolean; adminOnly?: boolean; settingsOnly?: boolean; financeOnly?: boolean; exact?: boolean };
 
 const GROUPS: Group[] = ['Work', 'Finance', 'People', 'Workspace'];
 
 const ITEMS: Item[] = [
+  { href: '/control', label: 'Control Center', group: 'Work', icon: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8zM12 3v2M12 19v2M3 12h2M19 12h2', adminOnly: true },
   { href: '/', label: 'My Dashboard', group: 'Work', icon: 'M3 12l9-9 9 9M5 10v10h14V10' },
   { href: '/work', label: 'My Work', group: 'Work', icon: 'M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z', exact: true },
   { href: '/notifications', label: 'Notifications', group: 'Work', icon: 'M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 00-4-5.7V5a2 2 0 10-4 0v.3A6 6 0 006 11v3.2a2 2 0 01-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9' },
@@ -49,6 +50,7 @@ export function Sidebar({
   name,
   role,
   isManager,
+  isAdmin = false,
   canSettings,
   canFinance = false,
   unread = 0,
@@ -58,6 +60,8 @@ export function Sidebar({
   name: string;
   role: string;
   isManager: boolean;
+  /** Super Admin: sees the Control Center. */
+  isAdmin?: boolean;
   /** Can open Settings (attendance or company settings area). */
   canSettings: boolean;
   /** Can open Cash Flow (Super Admin or Finance access). */
@@ -72,7 +76,7 @@ export function Sidebar({
   const active = (href: string) =>
     href === '/' ? path === '/' : href === '/work' ? path === '/work' || path.startsWith('/work/new') : path.startsWith(href);
 
-  const visible = ITEMS.filter((i) => (!i.managerOnly || isManager) && (!i.settingsOnly || canSettings) && (!i.financeOnly || canFinance));
+  const visible = ITEMS.filter((i) => (!i.managerOnly || isManager) && (!i.adminOnly || isAdmin) && (!i.settingsOnly || canSettings) && (!i.financeOnly || canFinance));
   const nav = (
     <nav className="flex flex-1 flex-col overflow-y-auto px-3 pb-4" aria-label="Main">
       {GROUPS.map((g) => {

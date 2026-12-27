@@ -23,6 +23,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         name={me.name}
         role={ROLE_LABELS[me.role]}
         isManager={me.isManager}
+        isAdmin={me.isAdmin}
         canSettings={me.areas.attendance || me.areas.settings}
         canFinance={canFinance}
         unread={unread}
