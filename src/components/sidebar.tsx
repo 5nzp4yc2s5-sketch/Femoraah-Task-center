@@ -78,14 +78,14 @@ export function Sidebar({
 
   const visible = ITEMS.filter((i) => (!i.managerOnly || isManager) && (!i.adminOnly || isAdmin) && (!i.settingsOnly || canSettings) && (!i.financeOnly || canFinance));
   const nav = (
-    <nav className="flex flex-1 flex-col overflow-y-auto px-3 pb-4" aria-label="Main">
+    <nav className="flex flex-1 flex-col overflow-y-auto px-3 pb-5" aria-label="Main">
       {GROUPS.map((g) => {
         const items = visible.filter((i) => i.group === g);
         if (!items.length) return null;
         return (
-          <div key={g} className="mt-5 first:mt-2">
-            <div className="mb-1 px-3 text-xs font-medium text-slate-400">{g}</div>
-            <ul className="space-y-px">
+          <div key={g} className="mt-6 first:mt-3">
+            <div className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">{g}</div>
+            <ul className="space-y-1">
               {items.map((i) => {
                 const on = active(i.href);
                 return (
@@ -94,11 +94,11 @@ export function Sidebar({
                       href={i.href}
                       onClick={() => setOpen(false)}
                       aria-current={on ? 'page' : undefined}
-                      className={`group flex items-center gap-3 rounded-lg px-3 py-[7px] text-sm transition-colors ${
-                        on ? 'bg-sidebar font-medium text-white' : 'text-slate-600 hover:bg-subtle hover:text-slate-900'
+                      className={`group relative flex min-h-10 items-center gap-3 rounded-xl px-3 text-[13px] transition-all duration-150 ${
+                        on ? 'bg-sidebar font-semibold text-white shadow-sm' : 'text-slate-600 hover:bg-subtle hover:text-slate-950'
                       }`}
                     >
-                      <span className={on ? 'text-white' : 'text-slate-400 group-hover:text-slate-600'}>
+                      <span className={on ? 'text-white' : 'text-slate-400 transition-colors group-hover:text-slate-700'}>
                         <Icon d={i.icon} />
                       </span>
                       {i.label}
@@ -117,9 +117,9 @@ export function Sidebar({
   );
 
   const footer = (
-    <div className="border-t border-line p-3">
+    <div className="border-t border-line bg-subtle/60 p-3">
       <Link href="/account" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-subtle">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy-100 text-sm font-semibold text-navy-800">{name.slice(0, 1)}</span>
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-navy-100 text-sm font-bold text-navy-800 ring-1 ring-navy-100">{name.slice(0, 1)}</span>
         <span className="min-w-0">
           <span className="block truncate text-sm font-medium text-slate-900">{name}</span>
           <span className="block truncate text-xs text-slate-500">{role}</span>
@@ -134,12 +134,12 @@ export function Sidebar({
   );
 
   const brand = (
-    <div className="flex min-w-0 items-center gap-2.5 px-5 py-4">
+    <div className="flex min-w-0 items-center gap-3 px-5 py-[18px]">
       {b.logoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={b.logoUrl} alt="" className="h-8 w-8 shrink-0 rounded-lg bg-white object-contain p-0.5 ring-1 ring-line" />
+        <img src={b.logoUrl} alt="" className="h-9 w-9 shrink-0 rounded-xl bg-white object-contain p-1 ring-1 ring-line" />
       ) : (
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sidebar text-[13px] font-bold text-white">{b.mark}</span>
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sidebar text-[13px] font-bold text-white shadow-sm">{b.mark}</span>
       )}
       <span className="min-w-0 leading-tight">
         <span className="block truncate text-sm font-semibold text-slate-900">{b.short}</span>
@@ -160,7 +160,7 @@ export function Sidebar({
       </header>
       {open && <div className="fixed inset-0 z-40 bg-slate-900/30 lg:hidden" onClick={() => setOpen(false)} aria-hidden />}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-60 flex-col border-r border-line bg-surface transition-transform lg:translate-x-0 ${open ? 'translate-x-0 shadow-xl' : '-translate-x-full'}`}
+        className={`fixed inset-y-0 left-0 z-50 flex w-60 flex-col border-r border-line bg-surface shadow-[8px_0_30px_rgba(15,23,42,0.035)] transition-transform duration-200 lg:translate-x-0 ${open ? 'translate-x-0 shadow-xl' : '-translate-x-full'}`}
       >
         <div className="flex items-center justify-between">
           {brand}
