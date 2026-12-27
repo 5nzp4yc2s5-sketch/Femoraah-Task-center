@@ -77,11 +77,11 @@ export default async function SheetsPage({ searchParams }: { searchParams: Promi
         actions={!showRemoved ? <Link href="/sheets/new" className="btn-primary whitespace-nowrap">Add a sheet</Link> : undefined}
       />
       {canAdmin && (
-        <div className="mb-3 flex flex-wrap gap-1">
-          <Link href="/sheets" aria-current={!showRemoved ? 'page' : undefined} className={`rounded-lg px-3 py-1.5 text-sm font-medium ${!showRemoved ? 'bg-navy-800 text-white' : 'text-navy-800 hover:bg-navy-100'}`}>
+        <div className="segmented mb-3 flex-wrap">
+          <Link href="/sheets" aria-current={!showRemoved ? 'page' : undefined} className={`seg ${!showRemoved ? 'seg-on' : ''}`}>
             In use
           </Link>
-          <Link href="/sheets?removed=1" aria-current={showRemoved ? 'page' : undefined} className={`rounded-lg px-3 py-1.5 text-sm font-medium ${showRemoved ? 'bg-navy-800 text-white' : 'text-navy-800 hover:bg-navy-100'}`}>
+          <Link href="/sheets?removed=1" aria-current={showRemoved ? 'page' : undefined} className={`seg ${showRemoved ? 'seg-on' : ''}`}>
             Removed sheets
           </Link>
         </div>

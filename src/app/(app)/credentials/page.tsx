@@ -66,9 +66,9 @@ export default async function CredentialsPage({ searchParams }: { searchParams: 
       />
       {status !== 'ok' && (canAdmin || all.length > 0) && <KeySetup status={status} isSuperAdmin={me.isAdmin} />}
       {canAdmin && (
-        <div className="mb-3 flex flex-wrap gap-1">
-          <Link href="/credentials" aria-current={!showRemoved ? 'page' : undefined} className={`rounded-lg px-3 py-1.5 text-sm font-medium ${!showRemoved ? 'bg-navy-800 text-white' : 'text-navy-800 hover:bg-navy-100'}`}>In use</Link>
-          <Link href="/credentials?removed=1" aria-current={showRemoved ? 'page' : undefined} className={`rounded-lg px-3 py-1.5 text-sm font-medium ${showRemoved ? 'bg-navy-800 text-white' : 'text-navy-800 hover:bg-navy-100'}`}>Removed</Link>
+        <div className="segmented mb-3 flex-wrap">
+          <Link href="/credentials" aria-current={!showRemoved ? 'page' : undefined} className={`seg ${!showRemoved ? 'seg-on' : ''}`}>In use</Link>
+          <Link href="/credentials?removed=1" aria-current={showRemoved ? 'page' : undefined} className={`seg ${showRemoved ? 'seg-on' : ''}`}>Removed</Link>
         </div>
       )}
       {(all.length > 0 || hasFilters) && (

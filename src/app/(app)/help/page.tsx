@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { getFinanceAccess, requireMe } from '@/lib/session';
 import { PageHeader } from '@/components/ui';
 
-export const metadata = { title: 'How It Works' };
+export const metadata = { title: 'Help' };
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -18,7 +18,17 @@ export default async function Help() {
   const canFinance = await getFinanceAccess(me.role);
   return (
     <div className="max-w-3xl space-y-5">
-      <PageHeader title="How It Works" subtitle="Team Task Command Center" />
+      <PageHeader title="Help & documentation" subtitle="Team Task Command Center" />
+
+      <Card title="Finding your way">
+        <ul className="list-disc space-y-1.5 pl-5">
+          <li>The menu on the left is grouped into <strong>Workspace</strong> (your work), <strong>Team</strong>, <strong>Business</strong> and <strong>Administration</strong>. You only see the parts you can open. On a computer, <strong>Collapse</strong> at the bottom shrinks it to icons.</li>
+          <li>Press <span className="kbd">⌘K</span> (or <span className="kbd">Ctrl K</span>, or <span className="kbd">/</span>) anywhere to search tasks, routines and backlog items by name or ID, jump to a page, or start something new.</li>
+          <li>The bell at the top shows unread notifications. Your name at the top right opens your account and Sign out.</li>
+          <li>On the Task Board, clicking a task opens it beside the list, so your filters stay put. Press Esc or Close to go back, or <strong>Open full page</strong> for history, people and editing. Tick several tasks to change their status or flag together.</li>
+          <li>Lists remember their filters while you work. <strong>Clear</strong> resets them.</li>
+        </ul>
+      </Card>
 
       <Card title="For employees (2 minutes a day)">
         <ol className="list-decimal space-y-2 pl-5">
@@ -35,7 +45,7 @@ export default async function Help() {
         <ul className="list-disc space-y-1.5 pl-5">
           <li>You see tasks assigned to you, tasks you created or delegated, and tasks shared with you. You see your own routines, and routines you back up for someone.</li>
           <li>Managers see all tasks and routines. Nobody else sees a teammate&apos;s tasks or routines, whoever they work with or report to.</li>
-          <li>The <Link href="/team" className="text-navy-700 underline">Team</Link> page shows everyone&apos;s counts (open, overdue, blocked, capacity and leave), not the tasks themselves.</li>
+          <li>The <Link href="/team" className="text-navy-700 underline">Team Management</Link> page shows everyone&apos;s counts (open, overdue, blocked, capacity and leave), not the tasks themselves.</li>
         </ul>
       </Card>
 
@@ -124,7 +134,7 @@ export default async function Help() {
 
       <Card title="The Dashboards">
         <p><strong>My Dashboard</strong> shows only your work: tasks due today, overdue, blocked and coming up in the next 7 days, your routines, your workload against your capacity, recent changes others made to tasks you can see, upcoming leave and holidays, and your attendance today.</p>
-        <p>The manager&apos;s <strong>Dashboard</strong> shows team-wide counts that can be filtered by employee, status, priority, due dates and routine frequency, workload and capacity per person, and an escalation list of overdue and blocked work. Every number is counted from live records; select one to open the matching list.</p>
+        <p>The <strong>Team Dashboard</strong> shows team-wide counts that can be filtered by employee, status, priority, due dates and routine frequency, workload and capacity per person, and an escalation list of overdue and blocked work. Every number is counted from live records; select one to open the matching list.</p>
       </Card>
 
       <Card title="Company look and daily quote">

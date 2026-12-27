@@ -153,7 +153,7 @@ export async function AdminAttendance({ sp, today }: { sp: AttendanceSearch; tod
         </Notice>
       )}
 
-      <div className="mb-3 flex flex-wrap gap-1">
+      <div className="segmented mb-3 flex-wrap">
         {quick.map((p) => {
           const active = f.from === p.from && (p.to ? f.isRange && f.to === p.to : !f.isRange);
           return (
@@ -161,7 +161,7 @@ export async function AdminAttendance({ sp, today }: { sp: AttendanceSearch; tod
               key={p.label}
               href={q({ from: p.from, to: p.to })}
               aria-current={active ? 'true' : undefined}
-              className={`rounded-lg px-3 py-1.5 text-sm font-medium ${active ? 'bg-navy-800 text-white' : 'text-navy-800 hover:bg-navy-100'}`}
+              className={`seg ${active ? 'seg-on' : ''}`}
             >
               {p.label}
             </Link>

@@ -100,13 +100,13 @@ export default async function Backlog({ searchParams }: { searchParams: Promise<
         }
         actions={<Link href="/backlog/new" className="btn-primary whitespace-nowrap">Add to backlog</Link>}
       />
-      <div className="mb-3 flex flex-wrap gap-1">
+      <div className="segmented mb-3 flex-wrap">
         {TABS.map((t) => (
           <Link
             key={t.key}
             href={href(t.key)}
             aria-current={tab.key === t.key ? 'page' : undefined}
-            className={`rounded-lg px-3 py-1.5 text-sm font-medium ${tab.key === t.key ? 'bg-navy-800 text-white' : 'text-navy-800 hover:bg-navy-100'}`}
+            className={`seg ${tab.key === t.key ? 'seg-on' : ''}`}
           >
             {t.label}
             {countOf[t.key] !== null && countOf[t.key] !== undefined && <span className="ml-1 tabular-nums opacity-75">({countOf[t.key]})</span>}

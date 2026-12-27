@@ -8,7 +8,8 @@ import { ActionForm, SubmitButton } from '@/components/forms';
 import { confirmTxnsAction } from '../gmail/actions';
 import { loadAccounts, loadTxns } from '../data';
 import { Money, accountName, categoryName } from '../parts';
-import { FilterForm } from '@/components/filters';
+import { FilterForm, RememberFilters } from '@/components/filters';
+import { Suspense } from 'react';
 
 export const metadata = { title: 'Transactions' };
 
@@ -62,6 +63,9 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
       />
       {sp.added && <Notice>Transaction added.</Notice>}
 
+      <Suspense>
+        <RememberFilters />
+      </Suspense>
       <FilterForm className="card mb-4 grid grid-cols-2 gap-2 p-2.5 sm:grid-cols-3 lg:grid-cols-6">
         <input name="q" defaultValue={sp.q} placeholder="Search name, details or reference…" className="input col-span-2" aria-label="Search transactions" />
         <select name="account" defaultValue={account} className="input" aria-label="Account">
@@ -87,7 +91,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
             <input type="checkbox" name="review" value="1" defaultChecked={review} /> Only ones to check
           </label>
           <div className="ml-auto flex gap-2">
-            {hasFilters && <Link href="/finance/transactions" className="btn-ghost">Clear</Link>}
+            {hasFilters && <Link href="/finance/transactions?reset=1" className="btn-ghost">Clear</Link>}
             <button className="btn-secondary" type="submit">Apply</button>
           </div>
         </div>

@@ -54,16 +54,16 @@ export default async function ForecastPage({ searchParams }: { searchParams: Pro
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <span className="text-sm text-slate-600">Show</span>
-        <div className="flex flex-wrap gap-1" role="group" aria-label="How far ahead">
+        <div className="segmented flex-wrap" role="group" aria-label="How far ahead">
           {HORIZONS.map((h) => (
-            <Link key={h} href={href(h, weekly ? 'weekly' : 'daily')} aria-current={h === horizon ? 'true' : undefined} className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium ${h === horizon ? 'bg-navy-800 text-white' : 'text-navy-800 hover:bg-navy-100'}`}>
+            <Link key={h} href={href(h, weekly ? 'weekly' : 'daily')} aria-current={h === horizon ? 'true' : undefined} className={`seg ${h === horizon ? 'seg-on' : ''}`}>
               {h} days
             </Link>
           ))}
         </div>
-        <div className="ml-auto flex gap-1" role="group" aria-label="Table view">
+        <div className="segmented ml-auto" role="group" aria-label="Table view">
           {(['daily', 'weekly'] as const).map((v) => (
-            <Link key={v} href={href(horizon, v)} aria-current={(v === 'weekly') === weekly ? 'true' : undefined} className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium ${(v === 'weekly') === weekly ? 'bg-navy-800 text-white' : 'text-navy-800 hover:bg-navy-100'}`}>
+            <Link key={v} href={href(horizon, v)} aria-current={(v === 'weekly') === weekly ? 'true' : undefined} className={`seg ${(v === 'weekly') === weekly ? 'seg-on' : ''}`}>
               {v === 'daily' ? 'By day' : 'By week'}
             </Link>
           ))}

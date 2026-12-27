@@ -5,7 +5,8 @@ import { friendlyError } from '@/lib/format';
 import { FREQUENCIES, ROUTINE_STATUSES, type RoutineRow } from '@/lib/types';
 import { Notice, PageHeader } from '@/components/ui';
 import { RoutineTable } from '@/components/routine-table';
-import { FilterForm } from '@/components/filters';
+import { FilterForm, RememberFilters } from '@/components/filters';
+import { Suspense } from 'react';
 
 export const metadata = { title: 'Routine Tasks' };
 
@@ -82,6 +83,9 @@ export default async function Routines({ searchParams }: { searchParams: Promise
           You are covering {summary.covering} routine{summary.covering === 1 ? '' : 's'} today while a teammate is on leave. They are marked below.
         </Notice>
       )}
+      <Suspense>
+        <RememberFilters />
+      </Suspense>
       <FilterForm className="card mb-4 flex flex-wrap items-center gap-2 p-2.5">
         {owners.length > 1 && (
           <select name="owner" defaultValue={owner} className="input w-auto" aria-label="Assigned to">
@@ -98,7 +102,7 @@ export default async function Routines({ searchParams }: { searchParams: Promise
           {ROUTINE_STATUSES.map((s) => <option key={s}>{s}</option>)}
         </select>
         <button className="btn-secondary" type="submit">Apply</button>
-        {hasFilters && <Link href="/routines" className="btn-ghost">Clear</Link>}
+        {hasFilters && <Link href="/routines?reset=1" className="btn-ghost">Clear</Link>}
       </FilterForm>
       {scoped.length > 0 && (
         <p className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600">
@@ -129,7 +133,7 @@ export default async function Routines({ searchParams }: { searchParams: Promise
           error
             ? { title: 'Routines could not be loaded', body: 'Please refresh the page to try again.' }
             : hasFilters
-              ? { title: 'No routines match these filters', action: <Link href="/routines" className="btn-secondary">Clear filters</Link> }
+              ? { title: 'No routines match these filters', action: <Link href="/routines?reset=1" className="btn-secondary">Clear filters</Link> }
               : me.isManager
                 ? { title: 'No routine tasks yet', body: 'Create recurring work such as daily packing or weekly stock counts.', action: <Link href="/routines/new" className="btn-primary">New routine</Link> }
                 : { title: 'No routine tasks', body: 'Recurring work assigned to you, or that you back up, will appear here.' }

@@ -6,7 +6,8 @@ import { RECEIVABLE_FILTERS, RECEIVABLE_SOURCES, inr, receivableStatus, todayIn 
 import { EmptyState, Notice, PageHeader } from '@/components/ui';
 import { loadReceivables } from '../data';
 import { Money, ToneBadge, categoryName } from '../parts';
-import { FilterForm } from '@/components/filters';
+import { FilterForm, RememberFilters } from '@/components/filters';
+import { Suspense } from 'react';
 
 export const metadata = { title: 'Money coming in' };
 
@@ -46,6 +47,9 @@ export default async function ReceivablesPage({ searchParams }: { searchParams: 
         actions={<Link href="/finance/receivables/new" className="btn-primary whitespace-nowrap">Add money expected</Link>}
       />
 
+      <Suspense>
+        <RememberFilters />
+      </Suspense>
       <FilterForm className="card mb-4 grid grid-cols-2 gap-2 p-2.5 sm:grid-cols-3 lg:grid-cols-6">
         <input name="q" defaultValue={sp.q} placeholder="Search name, invoice or notes…" className="input col-span-2" aria-label="Search money expected" />
         <select name="status" defaultValue={status} className="input" aria-label="Status">
@@ -60,7 +64,7 @@ export default async function ReceivablesPage({ searchParams }: { searchParams: 
           <option value="amount">Amount, largest first</option>
         </select>
         <div className="flex gap-2">
-          {hasFilters && <Link href="/finance/receivables" className="btn-ghost">Clear</Link>}
+          {hasFilters && <Link href="/finance/receivables?reset=1" className="btn-ghost">Clear</Link>}
           <button className="btn-secondary" type="submit">Apply</button>
         </div>
       </FilterForm>

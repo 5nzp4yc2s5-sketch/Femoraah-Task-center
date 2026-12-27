@@ -7,7 +7,7 @@ import { PageHeader, Notice, EmptyState } from '@/components/ui';
 import { Avatar, CapacityBadge } from '@/components/badges';
 import { FilterForm } from '@/components/filters';
 
-export const metadata = { title: 'Team' };
+export const metadata = { title: 'Team Management' };
 
 const VIEWS = ['all', 'active', 'leave', 'overdue', 'inactive'] as const;
 type View = (typeof VIEWS)[number];
@@ -46,7 +46,7 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ s
     <Link
       key={key}
       href={key === 'all' ? '/team' : `/team?show=${key}`}
-      className={`rounded-lg px-3 py-1.5 text-sm font-medium ${!person && view === key ? 'bg-navy-800 text-white' : 'text-navy-800 hover:bg-navy-100'}`}
+      className={`seg ${!person && view === key ? 'seg-on' : ''}`}
     >
       {label} <span className="tabular-nums opacity-75">({lists[key].length})</span>
     </Link>
@@ -84,13 +84,13 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ s
   return (
     <>
       <PageHeader
-        title="Team"
+        title="Team Management"
         subtitle="Open, Overdue, Blocked and Capacity are calculated live from the Task Board and the Team Calendar. Open = any task not Done."
         actions={me.isAdmin ? <Link href="/team/new" className="btn-primary">Add member</Link> : undefined}
       />
       {error && <Notice tone="error">Could not load the team: {friendlyError(error.message)}</Notice>}
 
-      <div className="mb-3 flex flex-wrap gap-1">
+      <div className="segmented mb-3 flex-wrap">
         {tab('all', 'All')}
         {tab('active', 'Active')}
         {tab('leave', 'On leave')}
