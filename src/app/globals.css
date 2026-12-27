@@ -17,11 +17,11 @@
   --color-accent: #3a5f90;
 
   /* Neutral surfaces, lightly tinted by the brand so a custom colour carries through the page. */
-  --color-page: color-mix(in oklab, var(--color-navy-50) 45%, #f6f7f9);
+  --color-page: #f5f6f8;
   --color-surface: #ffffff;
   --color-subtle: color-mix(in oklab, var(--color-navy-50) 35%, #f9fafb);
-  --color-line: #e4e7ec;
-  --color-line-strong: #cfd5de;
+  --color-line: #e8ebf0;
+  --color-line-strong: #d5dbe4;
   --color-done: #d4edda;
 
   --font-sans: 'Hanken Grotesk Variable', 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -227,4 +227,41 @@ body {
   .tick {
     animation: none;
   }
+}
+
+
+/* App-wide refinement: clearer surfaces, calmer borders and consistent control feedback. */
+body {
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+.card {
+  box-shadow: 0 1px 2px rgb(16 24 40 / 3%), 0 1px 1px rgb(16 24 40 / 2%);
+}
+.btn-primary,
+.btn-secondary,
+.btn-danger,
+.btn-ghost {
+  min-height: 38px;
+  border-radius: 10px;
+  letter-spacing: -0.01em;
+}
+.btn-primary {
+  box-shadow: 0 1px 2px rgb(16 24 40 / 12%);
+}
+.input,
+select,
+textarea {
+  min-height: 40px;
+  border-radius: 10px;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+.sheet thead th {
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  font-size: 10.5px;
+}
+.sheet tbody td {
+  padding-top: 11px;
+  padding-bottom: 11px;
 }

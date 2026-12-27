@@ -18,14 +18,14 @@ export function FinanceNav() {
   const path = usePathname();
   const current = TABS.filter((t) => path === t.href || path.startsWith(`${t.href}/`)).sort((a, b) => b.href.length - a.href.length)[0]?.href;
   return (
-    <nav aria-label="Cash Flow sections" className="mb-5 flex gap-1 overflow-x-auto border-b border-line">
+    <nav aria-label="Cash Flow sections" className="mb-6 flex gap-1 overflow-x-auto rounded-xl border border-line bg-white p-1 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
       {TABS.map((t) => (
         <Link
           key={t.href}
           href={t.href}
           aria-current={t.href === current ? 'page' : undefined}
-          className={`whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium transition ${
-            t.href === current ? 'border-navy-800 text-navy-900' : 'border-transparent text-slate-600 hover:border-line hover:text-navy-900'
+          className={`whitespace-nowrap rounded-lg px-3.5 py-2 text-[12.5px] font-medium transition-colors ${
+            t.href === current ? 'bg-navy-800 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
           }`}
         >
           {t.label}

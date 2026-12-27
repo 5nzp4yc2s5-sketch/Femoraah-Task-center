@@ -10,21 +10,21 @@ type Item = { href: string; label: string; icon: string; group: Group; managerOn
 const GROUPS: Group[] = ['Work', 'Finance', 'People', 'Workspace'];
 
 const ITEMS: Item[] = [
-  { href: '/control', label: 'Control Center', group: 'Work', icon: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8zM12 3v2M12 19v2M3 12h2M19 12h2', adminOnly: true },
   { href: '/', label: 'My Dashboard', group: 'Work', icon: 'M3 12l9-9 9 9M5 10v10h14V10' },
   { href: '/work', label: 'My Work', group: 'Work', icon: 'M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z', exact: true },
-  { href: '/notifications', label: 'Notifications', group: 'Work', icon: 'M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 00-4-5.7V5a2 2 0 10-4 0v.3A6 6 0 006 11v3.2a2 2 0 01-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9' },
-  { href: '/work/team', label: 'Team Work', group: 'Work', icon: 'M3 3v18h18M7 14l4-4 4 4 5-5', managerOnly: true },
-  { href: '/manager', label: 'Dashboard', group: 'Work', icon: 'M4 19V9m6 10V5m6 14v-7m4 7H2', managerOnly: true },
   { href: '/tasks', label: 'Task Board', group: 'Work', icon: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01' },
   { href: '/backlog', label: 'Pending Backlog', group: 'Work', icon: 'M20 13V7a2 2 0 00-2-2H6a2 2 0 00-2 2v6m16 0v4a2 2 0 01-2 2H6a2 2 0 01-2-2v-4m16 0h-5l-1 2h-4l-1-2H4' },
   { href: '/routines', label: 'Routine Tasks', group: 'Work', icon: 'M4 4v5h5M20 20v-5h-5M5.6 15a7 7 0 0012.3 2M18.4 9A7 7 0 006.1 7' },
+  { href: '/work/team', label: 'Team Work', group: 'Work', icon: 'M3 3v18h18M7 14l4-4 4 4 5-5', managerOnly: true },
+  { href: '/manager', label: 'Team Dashboard', group: 'Work', icon: 'M4 19V9m6 10V5m6 14v-7m4 7H2', managerOnly: true },
+  { href: '/notifications', label: 'Notifications', group: 'Work', icon: 'M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 00-4-5.7V5a2 2 0 10-4 0v.3A6 6 0 006 11v3.2a2 2 0 01-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9' },
+  { href: '/control', label: 'Control Center', group: 'Work', icon: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8zM12 3v2M12 19v2M3 12h2M19 12h2', adminOnly: true },
   { href: '/finance', label: 'Cash Flow', group: 'Finance', icon: 'M3 7h18v10H3zM7 7v10M17 7v10M12 10.5a1.5 1.5 0 100 3 1.5 1.5 0 000-3z', financeOnly: true },
+  { href: '/team', label: 'Team', group: 'People', icon: 'M17 20h5v-2a3 3 0 00-5.4-1.8M17 20H7m10 0v-2c0-.7-.1-1.3-.4-1.8M7 20H2v-2a3 3 0 015.4-1.8M7 20v-2c0-.7.1-1.3.4-1.8m0 0a5 5 0 019.2 0M15 7a3 3 0 11-6 0 3 3 0 016 0z' },
   { href: '/calendar', label: 'Team Calendar', group: 'People', icon: 'M8 3v4M16 3v4M4 9h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z' },
+  { href: '/attendance', label: 'Attendance', group: 'People', icon: 'M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z' },
   { href: '/sheets', label: 'Google Sheets', group: 'Workspace', icon: 'M4 5a1 1 0 011-1h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 10h16M4 15h16M10 4v16' },
   { href: '/credentials', label: 'Credentials', group: 'Workspace', icon: 'M15 7a2 2 0 012 2m4 0a6 6 0 01-7.7 5.7L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.6a1 1 0 01.3-.7l6-6A6 6 0 1121 9z' },
-  { href: '/attendance', label: 'Attendance', group: 'People', icon: 'M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z' },
-  { href: '/team', label: 'Team', group: 'People', icon: 'M17 20h5v-2a3 3 0 00-5.4-1.8M17 20H7m10 0v-2c0-.7-.1-1.3-.4-1.8M7 20H2v-2a3 3 0 015.4-1.8M7 20v-2c0-.7.1-1.3.4-1.8m0 0a5 5 0 019.2 0M15 7a3 3 0 11-6 0 3 3 0 016 0z' },
   { href: '/data-review', label: 'Data Review', group: 'Workspace', icon: 'M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z', managerOnly: true },
   { href: '/settings', label: 'Settings', group: 'Workspace', icon: 'M10.3 4.3a1.7 1.7 0 013.4 0 1.7 1.7 0 002.6 1.1 1.7 1.7 0 012.4 2.4 1.7 1.7 0 001 2.5 1.7 1.7 0 010 3.4 1.7 1.7 0 00-1 2.6 1.7 1.7 0 01-2.4 2.4 1.7 1.7 0 00-2.6 1 1.7 1.7 0 01-3.4 0 1.7 1.7 0 00-2.5-1 1.7 1.7 0 01-2.4-2.4 1.7 1.7 0 00-1.1-2.6 1.7 1.7 0 010-3.4 1.7 1.7 0 001.1-2.5 1.7 1.7 0 012.4-2.4 1.7 1.7 0 002.5-1.1zM15 12a3 3 0 11-6 0 3 3 0 016 0z', settingsOnly: true },
   { href: '/help', label: 'How It Works', group: 'Workspace', icon: 'M8.2 9a4 4 0 017.6 1c0 2-3 2.5-3 4.5M12 18h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z' },
@@ -78,14 +78,14 @@ export function Sidebar({
 
   const visible = ITEMS.filter((i) => (!i.managerOnly || isManager) && (!i.adminOnly || isAdmin) && (!i.settingsOnly || canSettings) && (!i.financeOnly || canFinance));
   const nav = (
-    <nav className="flex flex-1 flex-col overflow-y-auto px-3 pb-4" aria-label="Main">
+    <nav className="flex flex-1 flex-col overflow-y-auto px-3 pb-5" aria-label="Main">
       {GROUPS.map((g) => {
         const items = visible.filter((i) => i.group === g);
         if (!items.length) return null;
         return (
-          <div key={g} className="mt-5 first:mt-2">
-            <div className="mb-1 px-3 text-xs font-medium text-slate-400">{g}</div>
-            <ul className="space-y-px">
+          <div key={g} className="mt-6 first:mt-3">
+            <div className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">{g}</div>
+            <ul className="space-y-1">
               {items.map((i) => {
                 const on = active(i.href);
                 return (
@@ -94,11 +94,11 @@ export function Sidebar({
                       href={i.href}
                       onClick={() => setOpen(false)}
                       aria-current={on ? 'page' : undefined}
-                      className={`group flex items-center gap-3 rounded-lg px-3 py-[7px] text-sm transition-colors ${
-                        on ? 'bg-sidebar font-medium text-white' : 'text-slate-600 hover:bg-subtle hover:text-slate-900'
+                      className={`group relative flex min-h-10 items-center gap-3 rounded-xl px-3 text-[13px] transition-all duration-150 ${
+                        on ? 'bg-sidebar font-semibold text-white shadow-sm' : 'text-slate-600 hover:bg-subtle hover:text-slate-950'
                       }`}
                     >
-                      <span className={on ? 'text-white' : 'text-slate-400 group-hover:text-slate-600'}>
+                      <span className={on ? 'text-white' : 'text-slate-400 transition-colors group-hover:text-slate-700'}>
                         <Icon d={i.icon} />
                       </span>
                       {i.label}
@@ -117,9 +117,9 @@ export function Sidebar({
   );
 
   const footer = (
-    <div className="border-t border-line p-3">
+    <div className="border-t border-line bg-subtle/60 p-3">
       <Link href="/account" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-subtle">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy-100 text-sm font-semibold text-navy-800">{name.slice(0, 1)}</span>
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-navy-100 text-sm font-bold text-navy-800 ring-1 ring-navy-100">{name.slice(0, 1)}</span>
         <span className="min-w-0">
           <span className="block truncate text-sm font-medium text-slate-900">{name}</span>
           <span className="block truncate text-xs text-slate-500">{role}</span>
@@ -134,12 +134,12 @@ export function Sidebar({
   );
 
   const brand = (
-    <div className="flex min-w-0 items-center gap-2.5 px-5 py-4">
+    <div className="flex min-w-0 items-center gap-3 px-5 py-[18px]">
       {b.logoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={b.logoUrl} alt="" className="h-8 w-8 shrink-0 rounded-lg bg-white object-contain p-0.5 ring-1 ring-line" />
+        <img src={b.logoUrl} alt="" className="h-9 w-9 shrink-0 rounded-xl bg-white object-contain p-1 ring-1 ring-line" />
       ) : (
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sidebar text-[13px] font-bold text-white">{b.mark}</span>
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sidebar text-[13px] font-bold text-white shadow-sm">{b.mark}</span>
       )}
       <span className="min-w-0 leading-tight">
         <span className="block truncate text-sm font-semibold text-slate-900">{b.short}</span>
@@ -160,7 +160,7 @@ export function Sidebar({
       </header>
       {open && <div className="fixed inset-0 z-40 bg-slate-900/30 lg:hidden" onClick={() => setOpen(false)} aria-hidden />}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-60 flex-col border-r border-line bg-surface transition-transform lg:translate-x-0 ${open ? 'translate-x-0 shadow-xl' : '-translate-x-full'}`}
+        className={`fixed inset-y-0 left-0 z-50 flex w-60 flex-col border-r border-line bg-surface shadow-[8px_0_30px_rgba(15,23,42,0.035)] transition-transform duration-200 lg:translate-x-0 ${open ? 'translate-x-0 shadow-xl' : '-translate-x-full'}`}
       >
         <div className="flex items-center justify-between">
           {brand}
