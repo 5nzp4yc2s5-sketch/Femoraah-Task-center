@@ -8,6 +8,7 @@ import { EmptyState, Notice, PageHeader } from '@/components/ui';
 import { PriorityBadge } from '@/components/badges';
 import { LocalTime } from '@/components/local-time';
 import { StageBadge } from '../parts';
+import { FilterForm } from '@/components/filters';
 
 export const metadata = { title: 'Team Work' };
 
@@ -103,7 +104,7 @@ export default async function TeamWork({ searchParams }: { searchParams: Promise
       />
       {error && <Notice tone="error">{friendlyError(error.message)}</Notice>}
 
-      <form className="card mb-5 grid grid-cols-2 gap-3 p-4 sm:grid-cols-4 lg:grid-cols-7" method="get">
+      <FilterForm className="card mb-4 grid grid-cols-2 gap-2 p-2.5 sm:grid-cols-4 lg:grid-cols-7">
         <label className="block"><span className="label">Employee</span>
           <select name="member" defaultValue={sp.member ?? ''} className="input"><option value="">Everyone</option>{members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select>
         </label>
@@ -131,7 +132,7 @@ export default async function TeamWork({ searchParams }: { searchParams: Promise
             <Link className="btn-ghost px-2 py-1 text-xs" href={qs(sp, { from: addDays(today, -29), to: today })}>30 days</Link>
           </span>
         </div>
-      </form>
+      </FilterForm>
       <p className="-mt-3 mb-4 text-xs text-slate-500">{fmtDate(from)} to {fmtDate(to)} · {days} day{days === 1 ? '' : 's'}</p>
 
       <div className="grid gap-4 lg:grid-cols-3">

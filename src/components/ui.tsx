@@ -292,3 +292,15 @@ export function PageSkeleton({ stats = 4, rows = 8 }: { stats?: number; rows?: n
     </div>
   );
 }
+
+/** "Back to …" above a detail or form page. */
+export function BackLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link href={href} className="-ml-1.5 mb-2 inline-flex h-7 items-center gap-1 rounded-md px-1.5 text-[13px] font-medium text-slate-500 hover:bg-subtle hover:text-slate-900">
+      <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden>
+        <path d="M10 4L6 8l4 4" />
+      </svg>
+      {children}
+    </Link>
+  );
+}

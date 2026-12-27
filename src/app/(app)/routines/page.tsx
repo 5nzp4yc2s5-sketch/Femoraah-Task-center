@@ -5,6 +5,7 @@ import { friendlyError } from '@/lib/format';
 import { FREQUENCIES, ROUTINE_STATUSES, type RoutineRow } from '@/lib/types';
 import { Notice, PageHeader } from '@/components/ui';
 import { RoutineTable } from '@/components/routine-table';
+import { FilterForm } from '@/components/filters';
 
 export const metadata = { title: 'Routine Tasks' };
 
@@ -81,7 +82,7 @@ export default async function Routines({ searchParams }: { searchParams: Promise
           You are covering {summary.covering} routine{summary.covering === 1 ? '' : 's'} today while a teammate is on leave. They are marked below.
         </Notice>
       )}
-      <form className="card mb-4 flex flex-wrap items-center gap-2 p-3" role="search">
+      <FilterForm className="card mb-4 flex flex-wrap items-center gap-2 p-2.5">
         {owners.length > 1 && (
           <select name="owner" defaultValue={owner} className="input w-auto" aria-label="Assigned to">
             <option value="">Everyone</option>
@@ -98,7 +99,7 @@ export default async function Routines({ searchParams }: { searchParams: Promise
         </select>
         <button className="btn-secondary" type="submit">Apply</button>
         {hasFilters && <Link href="/routines" className="btn-ghost">Clear</Link>}
-      </form>
+      </FilterForm>
       {scoped.length > 0 && (
         <p className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600">
           <span>

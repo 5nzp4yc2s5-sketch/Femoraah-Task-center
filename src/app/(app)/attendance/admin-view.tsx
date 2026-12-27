@@ -8,6 +8,7 @@ import { ActionForm, ConfirmAction, SubmitButton } from '@/components/forms';
 import { AttendanceTable, CorrectionList, PrivacyNote, TimeZoneNote } from './parts';
 import { addBreakAction, voidBreakAction } from './actions';
 import { attendanceSettings, loadDays, loadSchedules, loadTeams, memberNames, recordedTimes } from './data';
+import { FilterForm } from '@/components/filters';
 import {
   DEFAULT_TZ,
   LOGIN_STATUSES,
@@ -168,7 +169,7 @@ export async function AdminAttendance({ sp, today }: { sp: AttendanceSearch; tod
         })}
       </div>
 
-      <form action="/attendance" className="card mb-4 grid grid-cols-2 gap-2 p-3 sm:grid-cols-4 lg:grid-cols-6" role="search">
+      <FilterForm className="card mb-4 grid grid-cols-2 gap-2 p-2.5 sm:grid-cols-4 lg:grid-cols-6" action="/attendance">
         <div>
           <label className="label" htmlFor="f-from">Date / from</label>
           <input id="f-from" type="date" name="from" defaultValue={f.from} max={today} className="input" />
@@ -225,7 +226,7 @@ export async function AdminAttendance({ sp, today }: { sp: AttendanceSearch; tod
         <p className="col-span-2 text-xs text-slate-500 sm:col-span-4 lg:col-span-6">
           Leave &ldquo;To&rdquo; empty for a single day, or set it for a range of up to 93 days. Ticked boxes show rows matching any of them.
         </p>
-      </form>
+      </FilterForm>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-8">
         <StatCard label="Expected" value={expected} hint={`Scheduled to work (${unit})`} />

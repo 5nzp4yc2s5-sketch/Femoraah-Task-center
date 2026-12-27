@@ -255,14 +255,14 @@ export async function AttendanceOverview() {
 /** Shown while the attendance overview loads, so the rest of the dashboard appears straight away. */
 export function AttendanceOverviewSkeleton() {
   return (
-    <div className="animate-pulse" aria-busy="true" aria-label="Loading attendance">
-      <div className="mb-2 h-4 w-40 rounded bg-slate-200" />
+    <div aria-busy="true" aria-label="Loading attendance">
+      <div className="skeleton mb-2 h-4 w-40 rounded" />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-8">
         {Array.from({ length: 8 }).map((_, i) => (
-          <div key={i} className="h-24 rounded-xl bg-slate-200" />
+          <div key={i} className="skeleton h-24 rounded-lg" />
         ))}
       </div>
-      <div className="mt-6 h-40 rounded-xl bg-slate-200" />
+      <div className="skeleton mt-6 h-40 rounded-lg" />
     </div>
   );
 }

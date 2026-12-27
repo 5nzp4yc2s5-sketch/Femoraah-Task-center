@@ -53,7 +53,7 @@ function Initial({ name }: { name: string }) {
 /** After a handover: the task visibly moves from one person to the next. */
 function Handoff({ from, to, label }: { from: string; to: string; label: string }) {
   return (
-    <div className="pop-in flex items-center gap-3 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3" role="status">
+    <div className="pop-in flex items-center gap-3 rounded-lg border border-violet-200 bg-violet-50 px-4 py-3" role="status">
       <Initial name={from} />
       <div className="relative h-1 flex-1 rounded-full bg-violet-200">
         <span className="handoff-dot h-2 w-2 rounded-full bg-violet-600" />
@@ -170,7 +170,7 @@ export function WorkflowPanel(p: Props) {
           label={{ submit: 'Sent for review', request_changes: 'Sent back for changes', approve: 'Approved and passed on', forward: 'Passed on for review' }[result.op as 'submit'] ?? 'Handed over'}
         />
       ) : result && (result.op === 'approve' || result.op === 'complete' || result.op === 'close') ? (
-        <div className="flex items-center gap-3 rounded-xl border border-green-200 bg-green-50 px-4 py-3" role="status">
+        <div className="flex items-center gap-3 rounded-lg border border-green-200 bg-green-50 px-4 py-3" role="status">
           <Check />
           <span className="font-semibold text-green-900">{result.op === 'approve' ? 'Approved' : result.op === 'complete' ? 'Marked completed' : 'Task closed'}</span>
         </div>
@@ -206,7 +206,7 @@ export function WorkflowPanel(p: Props) {
 
       {open && open !== 'start' && t && (
         <form
-          className="slide-in space-y-3 rounded-xl border border-line bg-subtle p-4"
+          className="slide-in space-y-3 rounded-lg border border-line bg-subtle p-4"
           onSubmit={(e) => {
             e.preventDefault();
             const fd = new FormData(e.currentTarget);

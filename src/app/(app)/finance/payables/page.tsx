@@ -6,6 +6,7 @@ import { OUT_CATEGORIES, PAYABLE_FILTERS, PAYABLE_TYPES, PRIORITIES, PRIORITY_RA
 import { EmptyState, Notice, PageHeader } from '@/components/ui';
 import { loadAccounts, loadPayables, refreshPlans } from '../data';
 import { Money, PriorityTag, ToneBadge, accountName, categoryName } from '../parts';
+import { FilterForm } from '@/components/filters';
 
 export const metadata = { title: 'Payments due' };
 
@@ -105,7 +106,7 @@ export default async function PayablesPage({ searchParams }: { searchParams: Pro
         ))}
       </div>
 
-      <form className="card mb-4 grid grid-cols-2 gap-2 p-3 sm:grid-cols-3 lg:grid-cols-6" role="search">
+      <FilterForm className="card mb-4 grid grid-cols-2 gap-2 p-2.5 sm:grid-cols-3 lg:grid-cols-6">
         {month && <input type="hidden" name="month" value={month} />}
         {type && <input type="hidden" name="type" value={type} />}
         <input name="q" defaultValue={sp.q} placeholder="Search title, payee or notes…" className="input col-span-2" aria-label="Search payments" />
@@ -138,7 +139,7 @@ export default async function PayablesPage({ searchParams }: { searchParams: Pro
             <button className="btn-secondary" type="submit">Apply</button>
           </div>
         </div>
-      </form>
+      </FilterForm>
 
       <p className="mb-2 text-xs text-slate-500">
         {rows.length} payment{rows.length === 1 ? '' : 's'} · {inr(total)} still to pay

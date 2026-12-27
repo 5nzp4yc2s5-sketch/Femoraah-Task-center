@@ -40,7 +40,7 @@ export function RunningTimer({ title, startedAt, taskHref }: { title: string; st
   const [state, action, pending] = useActionState(timerStopAction, undefined);
   const [note, setNote] = useState('');
   return (
-    <div className="slide-in flex flex-col gap-3 rounded-xl border border-navy-100 bg-navy-50 px-4 py-3 sm:flex-row sm:items-center">
+    <div className="slide-in flex flex-col gap-3 rounded-lg border border-navy-100 bg-navy-50 px-4 py-3 sm:flex-row sm:items-center">
       <span className="relative flex h-3 w-3 shrink-0" aria-hidden>
         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-60" />
         <span className="relative inline-flex h-3 w-3 rounded-full bg-red-500" />

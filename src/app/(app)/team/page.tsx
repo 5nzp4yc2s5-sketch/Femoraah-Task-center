@@ -5,6 +5,7 @@ import { fmtDate, friendlyError } from '@/lib/format';
 import { ROLE_LABELS, type TeamRow } from '@/lib/types';
 import { PageHeader, Notice, EmptyState } from '@/components/ui';
 import { Avatar, CapacityBadge } from '@/components/badges';
+import { FilterForm } from '@/components/filters';
 
 export const metadata = { title: 'Team' };
 
@@ -96,7 +97,7 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ s
         {tab('overdue', 'With overdue work')}
         {inactive.length > 0 && tab('inactive', 'Deactivated')}
       </div>
-      <form className="card mb-4 flex flex-wrap items-center gap-2 p-3" role="search">
+      <FilterForm className="card mb-4 flex flex-wrap items-center gap-2 p-2.5">
         <select name="person" defaultValue={person?.member_id ?? ''} className="input w-auto" aria-label="Person">
           <option value="">Everyone</option>
           {everyone.map((m) => (
@@ -107,7 +108,7 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ s
         </select>
         <button className="btn-secondary" type="submit">Show</button>
         {filtered && <Link href="/team" className="btn-ghost">Clear</Link>}
-      </form>
+      </FilterForm>
 
       {rows.length === 0 ? (
         !error && <EmptyState title={EMPTY[view].title} body={EMPTY[view].body} action={filtered ? <Link href="/team" className="btn-secondary">Show everyone</Link> : undefined} />

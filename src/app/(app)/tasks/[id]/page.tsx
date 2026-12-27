@@ -9,7 +9,7 @@ import { ActionForm, ConfirmAction, SubmitButton } from '@/components/forms';
 import { FlagBadge, PriorityBadge, ProgressBar, StatusBadge } from '@/components/badges';
 import { LocalTime } from '@/components/local-time';
 import { FlagToggle, StatusSelect } from '@/components/status-select';
-import { Notice, SectionTitle } from '@/components/ui';
+import { Notice, SectionTitle, BackLink } from '@/components/ui';
 import { addCollaboratorAction, removeCollaboratorAction, setArchivedAction, updateProgressAction, updateTaskAction } from '../actions';
 import { CoreFields, ProgressFields } from '../task-fields';
 import { todayIn, type Handover, type TimeEntryRow, type WorkTaskRow } from '@/lib/work';
@@ -63,11 +63,11 @@ export default async function TaskDetail({ params, searchParams }: { params: Pro
     <div className="max-w-5xl">
       {sp.created && <Notice>Task created and assigned to {task.owner_name}.</Notice>}
       {task.archived_at && <Notice tone="warn">This task is archived. It no longer counts toward workload or dashboards.</Notice>}
-      <Link href="/tasks" className="link text-sm">← Task Board</Link>
+      <BackLink href="/tasks">Task Board</BackLink>
       <div className="mb-5 mt-2 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <div className="text-xs tabular-nums text-slate-500">{task.task_code}</div>
-          <h1 className="text-xl font-semibold text-slate-900 sm:text-2xl">{task.title}</h1>
+          <h1 className="text-[21px] font-semibold leading-7 tracking-[-0.01em] text-slate-900">{task.title}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <FlagBadge flag={task.flag} />
             {wt?.in_workflow ? <StageBadge stage={wt.stage} /> : canProgress && !task.archived_at ? <StatusSelect id={task.id} status={task.status} blocker={task.blocker_reason} /> : <StatusBadge status={task.status} />}
@@ -91,7 +91,7 @@ export default async function TaskDetail({ params, searchParams }: { params: Pro
       </div>
 
       {task.status === 'Blocked' && (
-        <div className="mb-5 rounded-xl border border-orange-300 bg-orange-50 px-4 py-3" role="note">
+        <div className="mb-5 rounded-lg border border-orange-300 bg-orange-50 px-4 py-3" role="note">
           <div className="text-[13px] font-semibold text-orange-800">
             Blocked{task.blocked_at && <> since <LocalTime iso={task.blocked_at} /></>}
           </div>

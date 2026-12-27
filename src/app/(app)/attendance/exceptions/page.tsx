@@ -7,6 +7,7 @@ import { Notice, PageHeader, StatCard } from '@/components/ui';
 import { dbToday, loadTeams } from '../data';
 import { EXCEPTION_STATUSES, FLAG_TYPES, UUID_RE, daysBetween, validDate } from '../lib';
 import { ExceptionQueue, type ExceptionRow } from './queue';
+import { FilterForm } from '@/components/filters';
 
 export const metadata = { title: 'Attendance exceptions' };
 
@@ -92,7 +93,7 @@ export default async function ExceptionsPage({ searchParams }: { searchParams: P
         <StatCard label="Incomplete session" value={count(['Incomplete Session'])} href={quickType('Incomplete Session')} />
       </div>
 
-      <form action="/attendance/exceptions" className="card mb-4 grid grid-cols-2 gap-2 p-3 sm:grid-cols-3 lg:grid-cols-6" role="search">
+      <FilterForm className="card mb-4 grid grid-cols-2 gap-2 p-2.5 sm:grid-cols-3 lg:grid-cols-6" action="/attendance/exceptions">
         <div>
           <label className="label" htmlFor="x-from">From</label>
           <input id="x-from" type="date" name="from" defaultValue={from} max={today} className="input" />
@@ -144,7 +145,7 @@ export default async function ExceptionsPage({ searchParams }: { searchParams: P
             <button className="btn-secondary" type="submit">Apply</button>
           </div>
         </div>
-      </form>
+      </FilterForm>
 
       <ExceptionQueue rows={res.error ? [] : rows} />
     </>

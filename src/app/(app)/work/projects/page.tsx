@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { requireManager } from '@/lib/session';
 import { createClient } from '@/lib/supabase/server';
 import { ActionForm, SubmitButton } from '@/components/forms';
-import { EmptyState, PageHeader } from '@/components/ui';
+import { EmptyState, PageHeader, BackLink } from '@/components/ui';
 import { saveProjectAction } from '../actions';
 
 export const metadata = { title: 'Projects' };
@@ -17,7 +17,7 @@ export default async function Projects() {
   const teamOptions = (teams ?? []) as { id: string; name: string }[];
   return (
     <div className="max-w-3xl">
-      <Link href="/work" className="link text-sm">← My Work</Link>
+      <BackLink href="/work">My Work</BackLink>
       <PageHeader title="Projects" subtitle="Optional tags for tasks and work logs, so time can be filtered by project. Departments are the teams set up under Attendance." />
       <ActionForm action={saveProjectAction} className="card mb-5 flex flex-col gap-2 p-4 sm:flex-row" resetOnSuccess>
         <input name="name" className="input" placeholder="New project, e.g. Myntra" maxLength={80} required aria-label="Project name" />

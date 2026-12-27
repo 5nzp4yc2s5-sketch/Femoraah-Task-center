@@ -104,7 +104,7 @@ export default async function FinanceHome() {
         }
       />
 
-      <div className={`mb-4 flex items-start gap-3 rounded-xl border px-4 py-3 ${healthStyle}`} role="status">
+      <div className={`mb-4 flex items-start gap-3 rounded-lg border px-4 py-3 ${healthStyle}`} role="status">
         <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${healthDot}`} aria-hidden />
         <p className="text-sm"><strong className="font-semibold">Cash health: {health.label}.</strong> {health.text}</p>
       </div>

@@ -368,3 +368,19 @@ dialog.modal[open] {
     animation: none;
   }
 }
+
+/* Filter bars: every control the same compact height. */
+form[role='search'] :is(.input, select.input) {
+  height: 2rem;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+form[role='search'] :is(.btn, .btn-primary, .btn-secondary, .btn-ghost) {
+  height: 2rem;
+  padding-left: 0.625rem;
+  padding-right: 0.625rem;
+  font-size: 13px;
+}
+form[role='search'] textarea.input {
+  height: auto;
+}

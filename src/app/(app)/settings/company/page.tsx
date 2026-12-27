@@ -61,7 +61,7 @@ export default async function CompanySettingsPage() {
 
       <SectionTitle>Logo</SectionTitle>
       <div className="card flex flex-col gap-4 p-4 sm:flex-row sm:items-start">
-        <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl border border-line bg-white">
+        <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg border border-line bg-white">
           {brand.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={brand.logoUrl} alt="Current logo" className="max-h-16 max-w-16 object-contain" />
