@@ -56,22 +56,30 @@ export interface Check {
   /** What it gives you, a few words. */
   what: string;
   offNote?: string;
+  /** Run times, minutes after midnight IST (defaults to [at]). */
+  times?: number[];
+  /** Weekdays it runs on, 0 = Sunday (daily: all days unless listed; weekly: the day). */
+  days?: number[];
+  /** Days of the month it runs on (monthly). */
+  monthDays?: number[];
+  /** Where the result shows up, when it is a page. */
+  href?: string;
 }
 
 export const CHECKS: Check[] = [
-  { name: 'Insights page refresh', when: '6:52 AM', at: 412, cadence: 'daily', lastRun: '2026-12-26T01:22:28Z', what: 'Updates insights page' },
-  { name: 'Check-ins', when: '7:34 AM · 1:34 PM · 7:34 PM', at: 454, cadence: 'daily', lastRun: '2026-12-27T14:04:27Z', what: 'What needs you' },
+  { name: 'Insights page refresh', when: '6:52 AM', at: 412, cadence: 'daily', lastRun: '2026-12-26T01:22:28Z', what: 'Updates insights page', href: 'https://insights.svarnjewels.com' },
+  { name: 'Check-ins', when: '7:34 AM · 1:34 PM · 7:34 PM', at: 454, cadence: 'daily', lastRun: '2026-12-27T14:04:27Z', what: 'What needs you', times: [454, 814, 1174] },
   { name: 'Daily blog', when: '7:54 AM', at: 474, cadence: 'daily', lastRun: '2026-12-27T02:24:21Z', what: 'Publishes a blog post' },
   { name: 'Morning brief', when: '8:04 AM', at: 484, cadence: 'daily', lastRun: '2026-12-27T02:34:33Z', what: 'Your day ahead' },
-  { name: 'Myntra ads daily monitor', when: '9:08 AM · not Mon', at: 548, cadence: 'daily', lastRun: '2026-12-27T03:38:29Z', what: 'Ads alerts' },
+  { name: 'Myntra ads daily monitor', when: '9:08 AM · not Mon', at: 548, cadence: 'daily', lastRun: '2026-12-27T03:38:29Z', what: 'Ads alerts', days: [0, 2, 3, 4, 5, 6] },
   { name: 'New-launch check', when: '9:37 AM', at: 577, cadence: 'daily', lastRun: '2026-12-27T04:10:37Z', what: 'New winners and drops' },
-  { name: 'Pricing audit', when: '10:23 AM', at: 623, cadence: 'daily', lastRun: '2026-12-27T04:53:16Z', what: 'Fills Pricing Monitor' },
+  { name: 'Pricing audit', when: '10:23 AM', at: 623, cadence: 'daily', lastRun: '2026-12-27T04:53:16Z', what: 'Fills Pricing Monitor', href: 'https://claude.ai/artifact/XxUiiAstSSNdSEosfrimxi' },
   { name: 'Card bill reminders', when: '7:37 PM', at: 1177, cadence: 'daily', lastRun: '2026-12-27T14:09:06Z', what: 'Calendar reminders' },
-  { name: 'WhatsApp brief reminder', when: '8:41 PM · 9:41 PM', at: 1241, cadence: 'daily', lastRun: '2026-12-27T16:11:31Z', what: 'Nudge to read chats' },
-  { name: 'Myntra ads weekly engine', when: 'Mon 9:45 AM', at: 585, cadence: 'weekly', lastRun: '2026-12-21T04:15:34Z', what: 'Ad proposals' },
-  { name: 'Monthly COGS report', when: '1st · 9:34 AM', at: 574, cadence: 'monthly', lastRun: '2026-12-01T04:05:04Z', what: 'Stock and COGS' },
-  { name: 'Security check', when: '1st & 16th · 10:43 AM', at: 643, cadence: 'monthly', lastRun: '2026-12-16T05:13:29Z', what: 'Account safety' },
-  { name: 'Myntra ads monthly review', when: '1st · 10:58 AM', at: 658, cadence: 'monthly', lastRun: '2026-12-01T05:28:49Z', what: 'Month review' },
+  { name: 'WhatsApp brief reminder', when: '8:41 PM · 9:41 PM', at: 1241, cadence: 'daily', lastRun: '2026-12-27T16:11:31Z', what: 'Nudge to read chats', times: [1241, 1301] },
+  { name: 'Myntra ads weekly engine', when: 'Mon 9:45 AM', at: 585, cadence: 'weekly', lastRun: '2026-12-21T04:15:34Z', what: 'Ad proposals', days: [1] },
+  { name: 'Monthly COGS report', when: '1st · 9:34 AM', at: 574, cadence: 'monthly', lastRun: '2026-12-01T04:05:04Z', what: 'Stock and COGS', monthDays: [1] },
+  { name: 'Security check', when: '1st & 16th · 10:43 AM', at: 643, cadence: 'monthly', lastRun: '2026-12-16T05:13:29Z', what: 'Account safety', monthDays: [1, 16] },
+  { name: 'Myntra ads monthly review', when: '1st · 10:58 AM', at: 658, cadence: 'monthly', lastRun: '2026-12-01T05:28:49Z', what: 'Month review', monthDays: [1] },
   { name: 'LinkedIn comment replies', when: '7:56 AM', at: 476, cadence: 'off', lastRun: '2026-12-17T02:26:22Z', what: 'Reply drafts', offNote: 'Ended 17 Dec' },
   { name: 'Myntra keyword finder', when: 'Tue 11:13 AM', at: 673, cadence: 'off', lastRun: null, what: 'Keyword ideas', offNote: 'Off since 11 Dec' },
   { name: 'Myntra 4-day optimise', when: 'Every 4 days', at: 585, cadence: 'off', lastRun: '2026-11-08T08:35:52Z', what: 'Old ads optimiser', offNote: 'Off since 9 Nov' },

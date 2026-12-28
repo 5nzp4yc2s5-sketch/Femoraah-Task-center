@@ -45,7 +45,7 @@ export function StatusSelect({ id, status, blocker }: { id: string; status: Task
     <>
       <select
         aria-label="Change status"
-        className={`cursor-pointer rounded-full border-0 py-0.5 pl-2 pr-1 text-xs font-medium transition-colors ${tone[value]} ${pending ? 'opacity-60' : ''}`}
+        className={`h-[22px] cursor-pointer rounded-md border-0 py-0 pl-1.5 pr-1 text-xs font-medium ring-1 ring-inset ring-black/[0.04] transition-colors ${tone[value]} ${pending ? 'opacity-60' : ''}`}
         value={value}
         disabled={pending}
         onChange={(e) => {
@@ -69,7 +69,7 @@ export function StatusSelect({ id, status, blocker }: { id: string; status: Task
       <dialog
         ref={dialog}
         onClose={() => setAsking(false)}
-        className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-xl p-0 shadow-xl backdrop:bg-slate-900/40"
+        className="modal w-[min(28rem,calc(100vw-2rem))] bg-surface"
       >
         <form
           className="p-5"

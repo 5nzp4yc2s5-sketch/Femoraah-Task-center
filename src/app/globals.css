@@ -17,12 +17,22 @@
   --color-accent: #3a5f90;
 
   /* Neutral surfaces, lightly tinted by the brand so a custom colour carries through the page. */
-  --color-page: color-mix(in oklab, var(--color-navy-50) 45%, #f6f7f9);
+  --color-page: color-mix(in oklab, var(--color-navy-50) 30%, #f7f8fa);
   --color-surface: #ffffff;
-  --color-subtle: color-mix(in oklab, var(--color-navy-50) 35%, #f9fafb);
-  --color-line: #e4e7ec;
-  --color-line-strong: #cfd5de;
+  --color-subtle: color-mix(in oklab, var(--color-navy-50) 25%, #f9fafb);
+  --color-line: #e6e8ec;
+  --color-line-strong: #d0d5dd;
   --color-done: #d4edda;
+
+  /* Text */
+  --color-ink: #101828;
+  --color-ink-2: #475467;
+  --color-ink-3: #667085;
+
+  --radius-card: 10px;
+  --radius-control: 7px;
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04);
+  --shadow-pop: 0 12px 32px -8px rgb(16 24 40 / 0.18), 0 2px 6px rgb(16 24 40 / 0.06);
 
   --font-sans: 'Hanken Grotesk Variable', 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
@@ -30,9 +40,16 @@
 html {
   color-scheme: light;
 }
+.app-shell {
+  --sb-w: 15rem;
+}
+.app-shell[data-sidebar='collapsed'] {
+  --sb-w: 4rem;
+}
 body {
   background: var(--color-page);
-  color: #101828;
+  color: var(--color-ink);
+  font-size: 14px;
 }
 ::selection {
   background: var(--color-navy-100);
@@ -44,17 +61,34 @@ body {
   border-radius: 6px;
 }
 
+/* ---- Design system: surfaces ---- */
 @utility card {
-  @apply rounded-xl border border-line bg-surface;
+  @apply rounded-[var(--radius-card)] border border-line bg-surface;
+  box-shadow: var(--shadow-card);
 }
+/* A card with a header strip: <section class="panel"><header class="panel-head">…</header>…</section> */
+@utility panel {
+  @apply card overflow-hidden;
+}
+@utility panel-head {
+  @apply flex min-h-11 items-center justify-between gap-3 border-b border-line px-4 py-2.5;
+}
+@utility panel-title {
+  @apply text-[13.5px] font-semibold text-ink;
+}
+@utility panel-body {
+  @apply p-4;
+}
+
+/* ---- Design system: buttons (one height per size, one radius) ---- */
 @utility btn {
-  @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  @apply inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[var(--radius-control)] px-3.5 text-[13.5px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60;
 }
 @utility btn-primary {
-  @apply btn bg-navy-800 text-white hover:bg-navy-900;
+  @apply btn bg-navy-800 text-white shadow-[inset_0_-1px_0_rgb(0_0_0/0.12)] hover:bg-navy-900;
 }
 @utility btn-secondary {
-  @apply btn border border-line-strong bg-surface text-slate-800 hover:bg-subtle;
+  @apply btn border border-line-strong bg-surface text-slate-800 shadow-[0_1px_1px_rgb(16_24_40/0.04)] hover:bg-subtle;
 }
 @utility btn-danger {
   @apply btn bg-red-600 text-white hover:bg-red-700;
@@ -62,32 +96,138 @@ body {
 @utility btn-ghost {
   @apply btn text-navy-800 hover:bg-navy-50;
 }
+@utility btn-sm {
+  @apply h-8 px-2.5 text-[13px];
+}
+@utility btn-xs {
+  @apply h-7 gap-1 px-2 text-xs;
+}
+@utility btn-icon {
+  @apply inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] text-slate-500 transition-colors hover:bg-subtle hover:text-slate-900;
+}
+
+/* ---- Design system: form controls ---- */
 @utility input {
-  @apply w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-navy-600 focus:outline-none focus:ring-3 focus:ring-navy-600/15 disabled:bg-subtle disabled:text-slate-500;
+  @apply w-full rounded-[var(--radius-control)] border border-line-strong bg-surface px-3 py-[7px] text-[13.5px] text-slate-900 shadow-[0_1px_1px_rgb(16_24_40/0.03)] placeholder:text-slate-400 focus:border-navy-600 focus:outline-none focus:ring-3 focus:ring-navy-600/15 disabled:bg-subtle disabled:text-slate-500;
 }
 @utility label {
-  @apply mb-1.5 block text-[13px] font-medium text-slate-600;
+  @apply mb-1.5 block text-[13px] font-medium text-slate-700;
+}
+@utility hint {
+  @apply mt-1 text-xs text-ink-3;
 }
 @utility link {
   @apply font-medium text-navy-700 underline-offset-2 hover:underline;
 }
+@utility kbd {
+  @apply inline-flex h-5 min-w-5 items-center justify-center rounded border border-line bg-subtle px-1 font-sans text-[11px] font-medium text-slate-500;
+}
+/* Small all-caps label above a group (sidebar groups, panel kickers). */
+@utility eyebrow {
+  @apply text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400;
+}
+
+/* Segmented control for view switches and filter chips. */
+@utility segmented {
+  @apply inline-flex items-center gap-0.5 rounded-[var(--radius-control)] border border-line bg-subtle p-0.5;
+}
+@utility seg {
+  @apply inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-[5px] px-2.5 text-[13px] font-medium text-slate-600 transition-colors hover:text-slate-900;
+}
+@utility seg-on {
+  @apply bg-surface text-slate-900 shadow-[0_1px_2px_rgb(16_24_40/0.08)] ring-1 ring-line;
+}
+
+/* Skeleton shimmer for loading states. */
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #eef0f3;
+}
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.6), transparent);
+  animation: shimmer 1.4s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+  }
+}
+
+/* Drawer: a <dialog> that slides in from the right (full screen on phones). */
+dialog.drawer {
+  margin: 0 0 0 auto;
+  height: 100dvh;
+  max-height: 100dvh;
+  width: min(44rem, 100vw);
+  max-width: 100vw;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--color-line);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-pop);
+}
+dialog.drawer[open] {
+  animation: drawer-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+dialog.drawer::backdrop,
+dialog.modal::backdrop {
+  background: rgb(15 23 42 / 0.35);
+}
+dialog.modal {
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  box-shadow: var(--shadow-pop);
+}
+dialog.modal[open] {
+  animation: fade-up 160ms ease-out;
+}
+@keyframes drawer-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+
+/* Toasts */
+@keyframes toast-in {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+.toast-in {
+  animation: toast-in 200ms ease-out both;
+}
 
 /* Data tables. Quiet header, hairline rows; a row's flag shows as a coloured edge on its first cell. */
 .sheet {
-  @apply w-full border-collapse text-[13.5px];
+  @apply w-full border-collapse text-[13px];
   font-variant-numeric: tabular-nums;
 }
 .sheet thead th {
-  @apply sticky top-0 z-10 whitespace-nowrap border-b border-line bg-subtle px-3 py-2.5 text-left text-xs font-medium text-slate-500;
+  @apply sticky top-0 z-10 whitespace-nowrap border-b border-line bg-subtle px-3 py-2 text-left text-[12px] font-medium text-slate-500;
 }
 .sheet tbody td {
-  @apply border-b border-line px-3 py-2.5 align-middle;
+  @apply border-b border-line px-3 py-2 align-middle;
 }
 .sheet tbody tr:last-child td {
   @apply border-b-0;
 }
 .sheet tbody tr:hover td {
-  background: var(--color-page);
+  background: color-mix(in oklab, var(--color-navy-50) 55%, #ffffff);
 }
 .sheet tbody tr > td:first-child {
   box-shadow: inset 3px 0 0 var(--edge, transparent);
@@ -227,4 +367,20 @@ body {
   .tick {
     animation: none;
   }
+}
+
+/* Filter bars: every control the same compact height. */
+form[role='search'] :is(.input, select.input) {
+  height: 2rem;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+form[role='search'] :is(.btn, .btn-primary, .btn-secondary, .btn-ghost) {
+  height: 2rem;
+  padding-left: 0.625rem;
+  padding-right: 0.625rem;
+  font-size: 13px;
+}
+form[role='search'] textarea.input {
+  height: auto;
 }

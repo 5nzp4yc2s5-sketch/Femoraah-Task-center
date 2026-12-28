@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { fmtDate, friendlyError } from '@/lib/format';
 import { ADMIN_AREAS, LIVE_ADMIN_AREAS, type TeamRow } from '@/lib/types';
 import { ActionForm, ConfirmAction, SubmitButton } from '@/components/forms';
-import { Notice, SectionTitle, StatCard } from '@/components/ui';
+import { Notice, SectionTitle, StatCard, BackLink } from '@/components/ui';
 import { Avatar, CapacityBadge } from '@/components/badges';
 import { createLoginAction, removeLoginAction, resetPinAction, setActiveAction, setAreasAction, setFinanceAccessAction, updateMemberAction } from '../actions';
 import { LoginFields, MemberFields } from '../fields';
@@ -28,7 +28,7 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
   if (error) {
     return (
       <div className="max-w-3xl space-y-6">
-        <Link href="/team" className="link text-sm">← Team</Link>
+        <BackLink href="/team">Team</BackLink>
         <Notice tone="error">Could not load this member: {friendlyError(error.message)}</Notice>
       </div>
     );
@@ -40,13 +40,13 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
 
   return (
     <div className="max-w-3xl space-y-6">
-      <Link href="/team" className="link text-sm">← Team</Link>
+      <BackLink href="/team">Team</BackLink>
       {sp.created && <Notice>Member added.</Notice>}
       {sp.loginError && <Notice tone="error">Member added, but the login could not be created: {sp.loginError}</Notice>}
       <div className="flex items-start gap-3">
         <Avatar name={m.name} />
         <div className="min-w-0">
-          <h1 className="text-xl font-semibold text-slate-900 sm:text-2xl">{m.name}</h1>
+          <h1 className="text-[21px] font-semibold leading-7 tracking-[-0.01em] text-slate-900">{m.name}</h1>
           <p className="text-sm text-slate-600">
             {m.role_title && <>{m.role_title} · </>}
             {m.open_tasks}/{m.max_open_tasks} open · {m.overdue} overdue · {m.blocked} blocked ·{' '}

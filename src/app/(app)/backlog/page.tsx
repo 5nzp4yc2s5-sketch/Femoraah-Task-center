@@ -5,6 +5,7 @@ import { fmtDate, friendlyError } from '@/lib/format';
 import { PRIORITIES, PRIORITY_LABEL, type BacklogRow, type CapacityStatus, type TeamRow } from '@/lib/types';
 import { BacklogStatusBadge, CapacityBadge, PriorityBadge } from '@/components/badges';
 import { EmptyState, Notice, PageHeader } from '@/components/ui';
+import { FilterForm } from '@/components/filters';
 
 export const metadata = { title: 'Pending Backlog' };
 
@@ -99,20 +100,20 @@ export default async function Backlog({ searchParams }: { searchParams: Promise<
         }
         actions={<Link href="/backlog/new" className="btn-primary whitespace-nowrap">Add to backlog</Link>}
       />
-      <div className="mb-3 flex flex-wrap gap-1">
+      <div className="segmented mb-3 flex-wrap">
         {TABS.map((t) => (
           <Link
             key={t.key}
             href={href(t.key)}
             aria-current={tab.key === t.key ? 'page' : undefined}
-            className={`rounded-lg px-3 py-1.5 text-sm font-medium ${tab.key === t.key ? 'bg-navy-800 text-white' : 'text-navy-800 hover:bg-navy-100'}`}
+            className={`seg ${tab.key === t.key ? 'seg-on' : ''}`}
           >
             {t.label}
             {countOf[t.key] !== null && countOf[t.key] !== undefined && <span className="ml-1 tabular-nums opacity-75">({countOf[t.key]})</span>}
           </Link>
         ))}
       </div>
-      <form className="card mb-4 flex flex-wrap items-center gap-2 p-3" role="search">
+      <FilterForm className="card mb-4 flex flex-wrap items-center gap-2 p-2.5">
         {tab.key !== 'pending' && <input type="hidden" name="status" value={tab.key} />}
         <input name="q" defaultValue={term} placeholder="Search title or BCK ID…" className="input w-full sm:w-64" aria-label="Search title or BCK ID" />
         <select name="priority" defaultValue={priority} className="input w-auto" aria-label="Priority">
@@ -121,7 +122,7 @@ export default async function Backlog({ searchParams }: { searchParams: Promise<
         </select>
         <button className="btn-secondary" type="submit">Apply</button>
         {hasFilters && <Link href={clearHref} className="btn-ghost">Clear</Link>}
-      </form>
+      </FilterForm>
       {error && <Notice tone="error">Could not load the backlog: {friendlyError(error.message)}</Notice>}
       {rows.length === 0 ? (
         error ? null : hasFilters ? (

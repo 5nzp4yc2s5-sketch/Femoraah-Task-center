@@ -11,8 +11,9 @@ import { TaskTable } from '@/components/task-table';
 import { RoutineTable } from '@/components/routine-table';
 import { AttendanceOverview, AttendanceOverviewSkeleton } from './attendance-overview';
 import { TaskTrend } from './task-trend';
+import { FilterForm } from '@/components/filters';
 
-export const metadata = { title: 'Dashboard' };
+export const metadata = { title: 'Team Dashboard' };
 
 interface Person {
   member_id: string;
@@ -125,7 +126,7 @@ export default async function ManagerDashboard({ searchParams }: { searchParams:
     overdueRoutinesQuery.order('next_due', { ascending: true }).limit(300),
   ]);
 
-  const header = <PageHeader title="Dashboard" subtitle="Manager view. Updates automatically from the Task Board, Pending Backlog and Routine Tasks." />;
+  const header = <PageHeader title="Team Dashboard" subtitle="Manager view. Updates automatically from the Task Board, Pending Backlog and Routine Tasks." />;
   if (error || !raw) {
     return (
       <>
@@ -227,7 +228,7 @@ export default async function ManagerDashboard({ searchParams }: { searchParams:
       )}
 
       <h2 className="mb-2 text-[15px] font-semibold text-slate-900">Tasks and routines</h2>
-      <form className="card mb-4 grid grid-cols-2 gap-2 p-3 sm:grid-cols-3 lg:grid-cols-7" role="search" aria-label="Dashboard filters">
+      <FilterForm className="card mb-4 grid grid-cols-2 gap-2 p-2.5 sm:grid-cols-3 lg:grid-cols-7" label="Dashboard filters">
         <div>
           <label className="label" htmlFor="f-member">Employee</label>
           <select id="f-member" name="member" defaultValue={member ?? ''} className="input">
@@ -268,7 +269,7 @@ export default async function ManagerDashboard({ searchParams }: { searchParams:
           {hasFilters && <Link href="/manager" className="btn-ghost">Clear</Link>}
           <button className="btn-secondary" type="submit">Apply</button>
         </div>
-      </form>
+      </FilterForm>
       {badRange && <Notice tone="warn">&quot;Due from&quot; was after &quot;Due to&quot;, so the date range was not applied.</Notice>}
       {member && !selectedName && <Notice tone="warn">That employee is not an active team member, so the figures below are empty.</Notice>}
       {active.length > 0 && (
@@ -309,7 +310,7 @@ export default async function ManagerDashboard({ searchParams }: { searchParams:
         />
       </div>
       <SectionTitle>Tasks added and done, last 14 days{selectedName ? ` (${selectedName})` : ''}</SectionTitle>
-      <Suspense fallback={<div className="h-52 animate-pulse rounded-xl bg-slate-200" aria-busy="true" aria-label="Loading task trend" />}>
+      <Suspense fallback={<div className="skeleton h-52 rounded-lg" aria-busy="true" aria-label="Loading task trend" />}>
         <TaskTrend today={d.today} timezone={me.timezone} member={member} />
       </Suspense>
       {d.open_data_issues > 0 && (

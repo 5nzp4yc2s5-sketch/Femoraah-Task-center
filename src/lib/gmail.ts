@@ -2,7 +2,10 @@ import 'server-only';
 import { createHash, randomBytes } from 'node:crypto';
 
 // Talks to Google for the Cash Flow bank-alert import. It asks only for read-only Gmail access
-// (gmail.readonly), so the app can never send, change or remove an email. The client ID and secret
+// (gmail.readonly), so the app can never send, change or remove an email. The same sign-in also
+// asks for read-only calendar access (calendar.readonly), which only the Super Admin's Control
+// Center uses to list the day's events; it can never create, change or delete an event. Calendar
+// access is optional: if it is not ticked on Google's screen, the mailbox still connects. The client ID and secret
 // come from the server environment (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET) and never reach the
 // browser.
 
@@ -10,8 +13,9 @@ import { createHash, randomBytes } from 'node:crypto';
 export const OAUTH_COOKIE = 'opspulse_gmail_oauth';
 
 export const GMAIL_SCOPE = 'https://www.googleapis.com/auth/gmail.readonly';
+export const CALENDAR_SCOPE = 'https://www.googleapis.com/auth/calendar.readonly';
 /** Scopes Google may also report for the same grant; anything else means more access than read-only. */
-const HARMLESS_SCOPES = new Set([GMAIL_SCOPE, 'openid', 'email', 'https://www.googleapis.com/auth/userinfo.email']);
+const HARMLESS_SCOPES = new Set([GMAIL_SCOPE, CALENDAR_SCOPE, 'openid', 'email', 'https://www.googleapis.com/auth/userinfo.email']);
 
 export class GoogleError extends Error {
   constructor(message: string, readonly code: string = 'google') {
@@ -20,16 +24,17 @@ export class GoogleError extends Error {
 }
 
 // Local tests point these at a stand-in server; only a localhost address is accepted.
-function base(): { auth: string; token: string; revoke: string; gmail: string } {
+export function base(): { auth: string; token: string; revoke: string; gmail: string; calendar: string } {
   const test = process.env.GOOGLE_API_TEST_BASE?.trim();
   if (test && /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(test)) {
-    return { auth: `${test}/o/oauth2/v2/auth`, token: `${test}/token`, revoke: `${test}/revoke`, gmail: `${test}/gmail/v1` };
+    return { auth: `${test}/o/oauth2/v2/auth`, token: `${test}/token`, revoke: `${test}/revoke`, gmail: `${test}/gmail/v1`, calendar: `${test}/calendar/v3` };
   }
   return {
     auth: 'https://accounts.google.com/o/oauth2/v2/auth',
     token: 'https://oauth2.googleapis.com/token',
     revoke: 'https://oauth2.googleapis.com/revoke',
     gmail: 'https://gmail.googleapis.com/gmail/v1',
+    calendar: 'https://www.googleapis.com/calendar/v3',
   };
 }
 
@@ -64,7 +69,7 @@ export function authUrl(redirectUri: string, state: string, challenge: string): 
     client_id: clientId,
     redirect_uri: redirectUri,
     response_type: 'code',
-    scope: GMAIL_SCOPE,
+    scope: `${GMAIL_SCOPE} ${CALENDAR_SCOPE}`,
     access_type: 'offline',
     prompt: 'consent',
     state,

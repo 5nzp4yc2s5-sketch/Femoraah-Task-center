@@ -8,6 +8,7 @@ import { memberNames } from '../attendance/data';
 import { localDay } from '../sheets/lib';
 import { CRED_COLUMNS, LEVEL_LABELS, hostOf, type AccessRow, type CredentialRow, type MyLevel } from './lib';
 import { KeySetup } from './setup';
+import { FilterForm } from '@/components/filters';
 
 export const metadata = { title: 'Credentials' };
 
@@ -65,13 +66,13 @@ export default async function CredentialsPage({ searchParams }: { searchParams: 
       />
       {status !== 'ok' && (canAdmin || all.length > 0) && <KeySetup status={status} isSuperAdmin={me.isAdmin} />}
       {canAdmin && (
-        <div className="mb-3 flex flex-wrap gap-1">
-          <Link href="/credentials" aria-current={!showRemoved ? 'page' : undefined} className={`rounded-lg px-3 py-1.5 text-sm font-medium ${!showRemoved ? 'bg-navy-800 text-white' : 'text-navy-800 hover:bg-navy-100'}`}>In use</Link>
-          <Link href="/credentials?removed=1" aria-current={showRemoved ? 'page' : undefined} className={`rounded-lg px-3 py-1.5 text-sm font-medium ${showRemoved ? 'bg-navy-800 text-white' : 'text-navy-800 hover:bg-navy-100'}`}>Removed</Link>
+        <div className="segmented mb-3 flex-wrap">
+          <Link href="/credentials" aria-current={!showRemoved ? 'page' : undefined} className={`seg ${!showRemoved ? 'seg-on' : ''}`}>In use</Link>
+          <Link href="/credentials?removed=1" aria-current={showRemoved ? 'page' : undefined} className={`seg ${showRemoved ? 'seg-on' : ''}`}>Removed</Link>
         </div>
       )}
       {(all.length > 0 || hasFilters) && (
-        <form className="card mb-4 flex flex-wrap items-center gap-2 p-3" role="search">
+        <FilterForm className="card mb-4 flex flex-wrap items-center gap-2 p-2.5">
           {showRemoved && <input type="hidden" name="removed" value="1" />}
           <input name="q" defaultValue={sp.q} placeholder="Search name, website or username…" className="input w-full sm:w-72" aria-label="Search logins" />
           <select name="category" defaultValue={category} className="input w-auto" aria-label="Category">
@@ -85,7 +86,7 @@ export default async function CredentialsPage({ searchParams }: { searchParams: 
           </select>
           <button className="btn-secondary" type="submit">Apply</button>
           {hasFilters && <Link href={clearHref} className="btn-ghost">Clear</Link>}
-        </form>
+        </FilterForm>
       )}
       {error && <Notice tone="error">Could not load logins: {friendlyError(error.message)}</Notice>}
       {rows.length === 0 ? (

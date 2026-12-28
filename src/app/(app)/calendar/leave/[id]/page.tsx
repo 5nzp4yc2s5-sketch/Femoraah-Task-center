@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { activeMembers } from '@/lib/data';
 import { addDays, fmtDate, friendlyError, isIsoDate } from '@/lib/format';
 import { ActionForm, ConfirmAction, SubmitButton } from '@/components/forms';
-import { Notice, PageHeader } from '@/components/ui';
+import { Notice, PageHeader, BackLink } from '@/components/ui';
 import { deleteLeaveAction, updateLeaveAction } from '../../actions';
 import { LeaveFields, type LeaveValues } from '../../leave-fields';
 import { leaveDays } from '../../dates';
@@ -54,7 +54,7 @@ export default async function EditLeave({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="max-w-3xl">
-      <Link href={back} className="link text-sm">← Team Calendar</Link>
+      <BackLink href={back}>Team Calendar</BackLink>
       <div className="mt-2">
         <PageHeader
           title={canEdit ? 'Edit leave' : 'Leave'}
@@ -87,7 +87,7 @@ export default async function EditLeave({ params }: { params: Promise<{ id: stri
               <SubmitButton>Save leave</SubmitButton>
             </div>
           </ActionForm>
-          <div className="mt-4 flex flex-col gap-2 rounded-xl border border-red-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-4 flex flex-col gap-2 rounded-lg border border-red-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-slate-600">Remove this leave from the calendar if it was cancelled or added by mistake.</p>
             <ConfirmAction
               action={deleteLeaveAction}

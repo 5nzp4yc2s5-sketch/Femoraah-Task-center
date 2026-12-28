@@ -3,7 +3,7 @@ import { requireMe } from '@/lib/session';
 import { createClient } from '@/lib/supabase/server';
 import { activeMembers } from '@/lib/data';
 import { ActionForm, SubmitButton } from '@/components/forms';
-import { PageHeader } from '@/components/ui';
+import { PageHeader, BackLink } from '@/components/ui';
 import { PRIORITIES, PRIORITY_LABEL } from '@/lib/types';
 import { todayIn } from '@/lib/work';
 import { createWorkTaskAction } from '../actions';
@@ -21,7 +21,7 @@ export default async function AssignTask() {
   const today = todayIn(me.timezone);
   return (
     <div className="max-w-3xl">
-      <Link href="/work" className="link text-sm">← My Work</Link>
+      <BackLink href="/work">My Work</BackLink>
       <PageHeader
         title={me.isManager ? 'Assign a task' : 'New task'}
         subtitle={

@@ -49,14 +49,14 @@ export function WhoIsIn({ people, teams }: { people: Presence[]; teams: { id: st
     <div className="card p-4">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         {teams.length > 0 && (
-          <div className="flex flex-wrap gap-1" role="group" aria-label="Team">
+          <div className="segmented flex-wrap" role="group" aria-label="Team">
             {[{ id: 'all', name: 'All teams' }, ...teams, ...(hasNoTeam ? [{ id: 'none', name: 'No team' }] : [])].map((t) => (
               <button
                 key={t.id}
                 type="button"
                 aria-pressed={team === t.id}
                 onClick={() => setTeam(t.id)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${team === t.id ? 'bg-navy-800 text-white' : 'text-navy-800 hover:bg-navy-100'}`}
+                className={`seg ${team === t.id ? 'seg-on' : ''}`}
               >
                 {t.name}
               </button>
@@ -68,7 +68,7 @@ export function WhoIsIn({ people, teams }: { people: Presence[]; teams: { id: st
             type="button"
             aria-pressed={state === 'all'}
             onClick={() => setState('all')}
-            className={`rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset transition-colors ${state === 'all' ? 'bg-navy-800 text-white ring-navy-800' : 'bg-white text-navy-800 ring-line hover:bg-navy-50'}`}
+            className={`inline-flex h-7 items-center rounded-md px-2.5 text-xs font-medium ring-1 ring-inset transition-colors ${state === 'all' ? 'bg-navy-800 text-white ring-navy-800' : 'bg-white text-navy-800 ring-line hover:bg-navy-50'}`}
           >
             Everyone · {inTeam.length}
           </button>
@@ -78,7 +78,7 @@ export function WhoIsIn({ people, teams }: { people: Presence[]; teams: { id: st
               type="button"
               aria-pressed={state === s.key}
               onClick={() => setState(state === s.key ? 'all' : s.key)}
-              className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset transition-colors ${state === s.key ? 'bg-navy-800 text-white ring-navy-800' : `${s.chip} hover:brightness-95`}`}
+              className={`flex items-center gap-1.5 inline-flex h-7 items-center rounded-md px-2.5 text-xs font-medium ring-1 ring-inset transition-colors ${state === s.key ? 'bg-navy-800 text-white ring-navy-800' : `${s.chip} hover:brightness-95`}`}
             >
               <span className={`h-2 w-2 rounded-full ${s.dot}`} aria-hidden />
               {s.label} · {counts[s.key]}

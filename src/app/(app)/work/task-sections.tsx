@@ -198,7 +198,7 @@ export function TimeEntryItem({ e, canChange, today, showTitle = true, footer }:
             <>
               <details className="relative">
                 <summary className="btn-ghost cursor-pointer list-none px-2 py-1 text-xs">Edit</summary>
-                <div className="absolute right-0 z-20 mt-1 w-72 rounded-xl border border-line bg-surface p-3 shadow-lg">
+                <div className="absolute right-0 z-20 mt-1 w-72 rounded-lg border border-line bg-surface p-3 shadow-lg">
                   <ActionForm action={editTimeAction} className="space-y-2">
                     <input type="hidden" name="id" value={e.id} />
                     <div className="flex gap-2">
@@ -240,7 +240,7 @@ export function CommentsCard({ taskId, comments, nameOf, canComment }: { taskId:
         {comments.map((c) => (
           <li key={c.id} className="fade-up flex gap-3">
             <Avatar name={nameOf(c.author_id)} size="sm" />
-            <div className={`min-w-0 flex-1 rounded-xl px-3 py-2 text-sm ${c.kind === 'feedback' ? 'border border-amber-200 bg-amber-50' : 'bg-subtle'}`}>
+            <div className={`min-w-0 flex-1 rounded-lg px-3 py-2 text-sm ${c.kind === 'feedback' ? 'border border-amber-200 bg-amber-50' : 'bg-subtle'}`}>
               <div className="text-xs text-slate-500">
                 <span className="font-medium text-slate-700">{nameOf(c.author_id)}</span>
                 {c.kind === 'feedback' && <span className="ml-1 font-medium text-amber-800">· review feedback</span>} · <LocalTime iso={c.created_at} />

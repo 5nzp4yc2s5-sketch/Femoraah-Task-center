@@ -8,7 +8,7 @@ import type { BacklogRow, TeamRow } from '@/lib/types';
 import { ActionForm, ConfirmAction, SubmitButton } from '@/components/forms';
 import { BacklogStatusBadge, CapacityBadge, PriorityBadge } from '@/components/badges';
 import { LocalTime } from '@/components/local-time';
-import { Notice, SectionTitle } from '@/components/ui';
+import { Notice, SectionTitle, BackLink } from '@/components/ui';
 import { convertBacklogAction, refreshSuggestionAction, rejectBacklogAction, updateBacklogAction } from '../actions';
 import { ApproveForm } from '../approve-form';
 import { BacklogFields } from '../fields';
@@ -27,7 +27,7 @@ export default async function BacklogDetail({ params, searchParams }: { params: 
   if (error) {
     return (
       <div className="max-w-5xl">
-        <Link href="/backlog" className="link text-sm">← Pending Backlog</Link>
+        <BackLink href="/backlog">Pending Backlog</BackLink>
         <div className="mt-3"><Notice tone="error">Could not load this backlog item: {friendlyError(error.message)}</Notice></div>
       </div>
     );
@@ -50,10 +50,10 @@ export default async function BacklogDetail({ params, searchParams }: { params: 
     <div className="max-w-5xl">
       {sp.created && <Notice>Added to the backlog. {b.suggested_owner_name ? `Suggested owner: ${b.suggested_owner_name}.` : ''} A manager will review it.</Notice>}
       {sp.approved && approved && <Notice>Approved and assigned to {b.final_owner_name}. Use &quot;Convert to task&quot; when the work should start.</Notice>}
-      <Link href="/backlog" className="link text-sm">← Pending Backlog</Link>
+      <BackLink href="/backlog">Pending Backlog</BackLink>
       <div className="mb-5 mt-2">
         <div className="text-xs tabular-nums text-slate-500">{b.backlog_code}</div>
-        <h1 className="text-xl font-semibold text-slate-900 sm:text-2xl">{b.title}</h1>
+        <h1 className="text-[21px] font-semibold leading-7 tracking-[-0.01em] text-slate-900">{b.title}</h1>
         <div className="mt-2 flex flex-wrap gap-2">
           <BacklogStatusBadge status={b.status} />
           <PriorityBadge priority={b.priority} />

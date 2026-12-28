@@ -10,7 +10,7 @@ import { RoutineStatusBadge } from '@/components/badges';
 import { MarkDone } from '@/components/mark-done';
 import { LocalTime } from '@/components/local-time';
 import { CoverNote } from '@/components/routine-table';
-import { EmptyState, Notice, SectionTitle } from '@/components/ui';
+import { EmptyState, Notice, SectionTitle, BackLink } from '@/components/ui';
 import { deleteCompletionAction, setRoutineActiveAction, updateRoutineAction } from '../actions';
 import { RoutineFields } from '../fields';
 import { ConvertRoutine } from '../../work/convert-routine';
@@ -36,7 +36,7 @@ export default async function RoutineDetail({ params }: { params: Promise<{ id: 
   if (error) {
     return (
       <div className="max-w-4xl">
-        <Link href="/routines" className="link text-sm">← Routine Tasks</Link>
+        <BackLink href="/routines">Routine Tasks</BackLink>
         <div className="mt-3"><Notice tone="error">Could not load this routine: {friendlyError(error.message)}</Notice></div>
       </div>
     );
@@ -69,11 +69,11 @@ export default async function RoutineDetail({ params }: { params: Promise<{ id: 
 
   return (
     <div className="max-w-4xl">
-      <Link href="/routines" className="link text-sm">← Routine Tasks</Link>
+      <BackLink href="/routines">Routine Tasks</BackLink>
       <div className="mb-5 mt-2 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <div className="text-xs tabular-nums text-slate-500">{r.routine_code}</div>
-          <h1 className="text-xl font-semibold text-slate-900 sm:text-2xl">{r.title}</h1>
+          <h1 className="text-[21px] font-semibold leading-7 tracking-[-0.01em] text-slate-900">{r.title}</h1>
           <p className="mt-1 text-sm text-slate-600">
             Assigned to {r.owner_name} · {r.backup_name ? `Backup ${r.backup_name}` : 'No backup'} · {r.frequency}, every {r.every_n_days} day{r.every_n_days === 1 ? '' : 's'}
           </p>

@@ -5,6 +5,7 @@ import { FlagBadge, FlaggedStar, PriorityBadge, ProgressBar, StatusBadge, flagSt
 import { LocalTime } from './local-time';
 import { StatusSelect } from './status-select';
 import { EmptyState } from './ui';
+import { BulkAllCheckbox, BulkCheckbox, BulkProvider } from './bulk';
 
 function DaysLeft({ row }: { row: TaskRow }) {
   const n = row.days_left;
@@ -38,16 +39,20 @@ export function TaskTable({
   compact = false,
   empty,
   me,
+  bulk = false,
 }: {
   rows: TaskRow[];
   compact?: boolean;
   empty?: { title: string; body?: string; action?: React.ReactNode };
   me?: Viewer;
+  /** Show checkboxes to change several tasks at once (desktop). */
+  bulk?: boolean;
 }) {
   if (rows.length === 0) {
     return <EmptyState title={empty?.title ?? 'No tasks here'} body={empty?.body} action={empty?.action} />;
   }
-  return (
+  const selectable = bulk ? rows.filter((r) => canChangeStatus(r, me)).map((r) => r.id) : [];
+  const body = (
     <>
       {/* Phones: cards */}
       <ul className="space-y-2 md:hidden">
@@ -86,6 +91,11 @@ export function TaskTable({
         <table className="sheet">
           <thead>
             <tr>
+              {bulk && (
+                <th className="w-9 !pr-0">
+                  <BulkAllCheckbox ids={selectable} />
+                </th>
+              )}
               <th>Task ID</th>
               <th>Task</th>
               {!compact && <th>Description</th>}
@@ -105,6 +115,7 @@ export function TaskTable({
           <tbody>
             {rows.map((r) => (
               <tr key={r.id} className={flagStyles[r.flag]?.row}>
+                {bulk && <td className="w-9 !pr-0">{canChangeStatus(r, me) && <BulkCheckbox id={r.id} label={r.title} />}</td>}
                 <td className="whitespace-nowrap text-xs text-slate-500">
                   <Link href={`/tasks/${r.id}`} className="hover:underline">{r.task_code}</Link>
                 </td>
@@ -130,6 +141,7 @@ export function TaskTable({
       </div>
     </>
   );
+  return bulk ? <BulkProvider>{body}</BulkProvider> : body;
 }
 
 function flagBorder(flag: string) {

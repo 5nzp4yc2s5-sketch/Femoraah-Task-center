@@ -6,7 +6,7 @@ import { keyStatus } from '@/lib/credentials-crypto';
 import { activeMembers } from '@/lib/data';
 import { fmtClock, fmtDate } from '@/lib/format';
 import { ActionForm, ConfirmAction, SubmitButton } from '@/components/forms';
-import { Notice, SectionTitle } from '@/components/ui';
+import { Notice, SectionTitle, BackLink } from '@/components/ui';
 import { loadTeams, memberNames } from '../../attendance/data';
 import { localDay } from '../../sheets/lib';
 import { archiveCredentialAction, changePasswordAction, shareAction, unshareAction, updateCredentialAction } from '../actions';
@@ -89,10 +89,10 @@ export default async function CredentialPage({ params, searchParams }: { params:
 
   return (
     <div className="max-w-3xl space-y-6">
-      <Link href={removed ? '/credentials?removed=1' : '/credentials'} className="link text-sm">← Credentials</Link>
+      <BackLink href={removed ? '/credentials?removed=1' : '/credentials'}>Credentials</BackLink>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-xl font-semibold text-slate-900 sm:text-2xl">{c.name}</h1>
+          <h1 className="text-[21px] font-semibold leading-7 tracking-[-0.01em] text-slate-900">{c.name}</h1>
           <p className="text-sm text-slate-600">
             {c.category && <>{c.category} · </>}Your access: {LEVEL_LABELS[level]}
           </p>

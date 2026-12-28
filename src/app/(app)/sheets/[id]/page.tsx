@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { activeMembers } from '@/lib/data';
 import { fmtClock, fmtDate } from '@/lib/format';
 import { ActionForm, ConfirmAction, SubmitButton } from '@/components/forms';
-import { Notice, SectionTitle } from '@/components/ui';
+import { Notice, SectionTitle, BackLink } from '@/components/ui';
 import { loadTeams, memberNames } from '../../attendance/data';
 import { archiveSheetAction, saveSheetAction } from '../actions';
 import { SheetFields } from '../fields';
@@ -49,10 +49,10 @@ export default async function SheetPage({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="max-w-3xl space-y-6">
-      <Link href={removed ? '/sheets?removed=1' : '/sheets'} className="link text-sm">← Google Sheets</Link>
+      <BackLink href={removed ? '/sheets?removed=1' : '/sheets'}>Google Sheets</BackLink>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-xl font-semibold text-slate-900 sm:text-2xl">{s.name}</h1>
+          <h1 className="text-[21px] font-semibold leading-7 tracking-[-0.01em] text-slate-900">{s.name}</h1>
           <p className="text-sm text-slate-600">
             {s.category && <>{s.category} · </>}
             {team ?? 'No team'} · Responsible: {nameOf(s.owner_id) ?? 'nobody yet'}

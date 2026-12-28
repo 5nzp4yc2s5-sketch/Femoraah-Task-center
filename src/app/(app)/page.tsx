@@ -132,6 +132,8 @@ export default async function MyDashboard({ searchParams }: { searchParams: Prom
 
       {summary && <FocusPanel summary={summary} memberId={me.memberId} />}
 
+      <div className="grid gap-x-6 xl:grid-cols-3">
+        <div className="min-w-0 xl:col-span-2">
       <SectionTitle action={<Link href="/tasks?scope=mine" className="link text-sm">See all my tasks</Link>}>My open tasks</SectionTitle>
       <TaskTable rows={myOpen} compact empty={{ title: 'Nothing open', body: 'Tasks assigned to you will appear here.' }} />
 
@@ -152,7 +154,13 @@ export default async function MyDashboard({ searchParams }: { searchParams: Prom
         </section>
       )}
 
-      <div className="grid gap-x-6 lg:grid-cols-2">
+      <SectionTitle action={<Link href="/tasks?scope=assigned" className="link text-sm">See all</Link>}>Tasks I delegated to others</SectionTitle>
+      <TaskTable rows={delegated} compact empty={{ title: 'You have not delegated any open tasks', body: 'Tasks where you are Delegated by stay visible here so you can track them.' }} />
+
+      <SectionTitle>Recently updated</SectionTitle>
+      <TaskTable rows={recent} compact empty={{ title: 'No recent activity' }} />
+        </div>
+        <aside className="min-w-0">
         <section>
           <SectionTitle action={<Link href="/attendance" className="link text-sm">Open attendance</Link>}>My attendance today</SectionTitle>
           {attendance?.error ? (
@@ -218,7 +226,6 @@ export default async function MyDashboard({ searchParams }: { searchParams: Prom
             </div>
           )}
         </section>
-
         <section>
           <SectionTitle action={<Link href="/calendar" className="link text-sm">Open team calendar</Link>}>Upcoming leave and holidays</SectionTitle>
           {calendar?.error ? (
@@ -248,11 +255,6 @@ export default async function MyDashboard({ searchParams }: { searchParams: Prom
             </ul>
           )}
         </section>
-      </div>
-
-      <SectionTitle action={<Link href="/tasks?scope=assigned" className="link text-sm">See all</Link>}>Tasks I delegated to others</SectionTitle>
-      <TaskTable rows={delegated} compact empty={{ title: 'You have not delegated any open tasks', body: 'Tasks where you are Delegated by stay visible here so you can track them.' }} />
-
       <SectionTitle>Recent changes</SectionTitle>
       {activityError ? (
         <Notice tone="error">Could not load recent changes: {friendlyError(activityError.message)}</Notice>
@@ -278,9 +280,8 @@ export default async function MyDashboard({ searchParams }: { searchParams: Prom
           ))}
         </ul>
       )}
-
-      <SectionTitle>Recently updated</SectionTitle>
-      <TaskTable rows={recent} compact empty={{ title: 'No recent activity' }} />
+        </aside>
+      </div>
     </>
   );
 }

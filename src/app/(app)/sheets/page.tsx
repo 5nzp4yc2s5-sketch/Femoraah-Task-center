@@ -7,6 +7,7 @@ import { EmptyState, Notice, PageHeader } from '@/components/ui';
 import { Avatar } from '@/components/badges';
 import { loadTeams, memberNames } from '../attendance/data';
 import { SHEET_SORTS, localDay, type SheetRow } from './lib';
+import { FilterForm } from '@/components/filters';
 
 export const metadata = { title: 'Google Sheets' };
 
@@ -76,11 +77,11 @@ export default async function SheetsPage({ searchParams }: { searchParams: Promi
         actions={!showRemoved ? <Link href="/sheets/new" className="btn-primary whitespace-nowrap">Add a sheet</Link> : undefined}
       />
       {canAdmin && (
-        <div className="mb-3 flex flex-wrap gap-1">
-          <Link href="/sheets" aria-current={!showRemoved ? 'page' : undefined} className={`rounded-lg px-3 py-1.5 text-sm font-medium ${!showRemoved ? 'bg-navy-800 text-white' : 'text-navy-800 hover:bg-navy-100'}`}>
+        <div className="segmented mb-3 flex-wrap">
+          <Link href="/sheets" aria-current={!showRemoved ? 'page' : undefined} className={`seg ${!showRemoved ? 'seg-on' : ''}`}>
             In use
           </Link>
-          <Link href="/sheets?removed=1" aria-current={showRemoved ? 'page' : undefined} className={`rounded-lg px-3 py-1.5 text-sm font-medium ${showRemoved ? 'bg-navy-800 text-white' : 'text-navy-800 hover:bg-navy-100'}`}>
+          <Link href="/sheets?removed=1" aria-current={showRemoved ? 'page' : undefined} className={`seg ${showRemoved ? 'seg-on' : ''}`}>
             Removed sheets
           </Link>
         </div>
@@ -93,7 +94,7 @@ export default async function SheetsPage({ searchParams }: { searchParams: Promi
         </Notice>
       )}
 
-      <form className="card mb-4 grid grid-cols-2 gap-2 p-3 sm:grid-cols-3 lg:grid-cols-6" role="search">
+      <FilterForm className="card mb-4 grid grid-cols-2 gap-2 p-2.5 sm:grid-cols-3 lg:grid-cols-6">
         {showRemoved && <input type="hidden" name="removed" value="1" />}
         <input name="q" defaultValue={sp.q} placeholder="Search name, purpose or person…" className="input col-span-2" aria-label="Search sheets" />
         <select name="team" defaultValue={team} className="input" aria-label="Team">
@@ -121,7 +122,7 @@ export default async function SheetsPage({ searchParams }: { searchParams: Promi
             <button className="btn-secondary" type="submit">Apply</button>
           </div>
         </div>
-      </form>
+      </FilterForm>
 
       {error && <Notice tone="error">Could not load sheets: {friendlyError(error.message)}</Notice>}
       {!error && (

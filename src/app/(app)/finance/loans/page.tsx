@@ -41,9 +41,9 @@ export default async function LoansPage({ searchParams }: { searchParams: Promis
         <div className="card p-3"><div className="text-xs font-semibold uppercase tracking-wide text-slate-500">EMIs in 30 days</div><div className="mt-1 text-lg font-semibold">{inr(next30.reduce((s, p) => s + p.amount_paise - p.paid_paise, 0))}</div></div>
       </div>
 
-      <div className="mb-3 flex gap-1">
-        <Link href="/finance/loans" aria-current={!showClosed ? 'page' : undefined} className={`rounded-lg px-3 py-1.5 text-sm font-medium ${!showClosed ? 'bg-navy-800 text-white' : 'text-navy-800 hover:bg-navy-100'}`}>Running</Link>
-        <Link href="/finance/loans?closed=1" aria-current={showClosed ? 'page' : undefined} className={`rounded-lg px-3 py-1.5 text-sm font-medium ${showClosed ? 'bg-navy-800 text-white' : 'text-navy-800 hover:bg-navy-100'}`}>Closed</Link>
+      <div className="segmented mb-3">
+        <Link href="/finance/loans" aria-current={!showClosed ? 'page' : undefined} className={`seg ${!showClosed ? 'seg-on' : ''}`}>Running</Link>
+        <Link href="/finance/loans?closed=1" aria-current={showClosed ? 'page' : undefined} className={`seg ${showClosed ? 'seg-on' : ''}`}>Closed</Link>
       </div>
 
       {list.length === 0 ? (

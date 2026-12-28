@@ -1,7 +1,10 @@
+import { cookies } from 'next/headers';
 import { getFinanceAccess, requireMe } from '@/lib/session';
 import { getBrand, sidebarBrand } from '@/lib/brand';
-import { Sidebar } from '@/components/sidebar';
+import { AppShell } from '@/components/shell/app-shell';
+import { SIDEBAR_COOKIE } from '@/components/sidebar';
 import { AutoRefresh } from '@/components/auto-refresh';
+import { ToastHost } from '@/components/toast';
 import { ROLE_LABELS } from '@/lib/types';
 import { signOutAction } from '../auth-actions';
 import { createClient } from '@/lib/supabase/server';
@@ -15,25 +18,23 @@ async function unreadCount(): Promise<number> {
 }
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const [me, brand] = await Promise.all([requireMe(), getBrand()]);
+  const [me, brand, jar] = await Promise.all([requireMe(), getBrand(), cookies()]);
   const [canFinance, unread] = await Promise.all([getFinanceAccess(me.role), unreadCount().catch(() => 0)]);
   return (
-    <div className="min-h-dvh">
-      <Sidebar
+    <>
+      <AppShell
+        access={{ isManager: me.isManager, isAdmin: me.isAdmin, canSettings: me.areas.attendance || me.areas.settings, canFinance }}
+        brand={sidebarBrand(brand)}
         name={me.name}
         role={ROLE_LABELS[me.role]}
-        isManager={me.isManager}
-        isAdmin={me.isAdmin}
-        canSettings={me.areas.attendance || me.areas.settings}
-        canFinance={canFinance}
         unread={unread}
         signOut={signOutAction}
-        brand={sidebarBrand(brand)}
-      />
-      <main className="lg:pl-60">
-        <div className="mx-auto max-w-[1400px] px-4 py-5 sm:px-6 lg:px-8 lg:py-8">{children}</div>
-      </main>
+        initialCollapsed={jar.get(SIDEBAR_COOKIE)?.value === 'collapsed'}
+      >
+        {children}
+      </AppShell>
+      <ToastHost />
       <AutoRefresh />
-    </div>
+    </>
   );
 }
