@@ -7,8 +7,9 @@ import { Breadcrumbs } from '../ui';
 import { Icon, SIDEBAR_COOKIE, Sidebar, type SidebarBrand } from '../sidebar';
 import { CommandPalette } from './command-palette';
 import { ICONS, crumbsFor, type Access } from './nav';
+import { WorkTimer, type WorkClock } from './work-timer';
 
-function UserMenu({ name, role, signOut }: { name: string; role: string; signOut: () => Promise<void> }) {
+function UserMenu({ name, role, signOut, halfDayBefore }: { name: string; role: string; signOut: () => Promise<void>; halfDayBefore?: string | null }) {
   const ref = useRef<HTMLDetailsElement>(null);
   const path = usePathname();
   useEffect(() => {
@@ -45,7 +46,15 @@ function UserMenu({ name, role, signOut }: { name: string; role: string; signOut
         <Link href="/account" className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13.5px] text-slate-700 hover:bg-subtle">
           <Icon d={ICONS.user} className="h-4 w-4 text-slate-400" /> My account
         </Link>
-        <form action={signOut}>
+        <form
+          action={signOut}
+          onSubmit={(e) => {
+            if (halfDayBefore && Date.now() < Date.parse(halfDayBefore) &&
+                !window.confirm('Signing out now is more than 30 minutes before your shift ends. If you don’t sign back in today, the day will be marked as a Half Day. Sign out anyway?')) {
+              e.preventDefault();
+            }
+          }}
+        >
           <button type="submit" className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-[13.5px] text-slate-700 hover:bg-subtle">
             <Icon d="M15 12H3m0 0l4-4m-4 4l4 4M13 5h5a1 1 0 011 1v12a1 1 0 01-1 1h-5" className="h-4 w-4 text-slate-400" /> Sign out
           </button>
@@ -65,6 +74,8 @@ export function AppShell({
   unread,
   signOut,
   initialCollapsed,
+  workClock,
+  halfDayBefore,
 }: {
   children: ReactNode;
   access: Access;
@@ -74,6 +85,10 @@ export function AppShell({
   unread: number;
   signOut: () => Promise<void>;
   initialCollapsed: boolean;
+  /** Today's worked time for the top-bar timer; null when there is no attendance today. */
+  workClock?: WorkClock | null;
+  /** ISO time: signing out before this (while working) risks a Half Day. */
+  halfDayBefore?: string | null;
 }) {
   const path = usePathname();
   const [open, setOpenState] = useState(false);
@@ -122,6 +137,7 @@ export function AppShell({
             <span className="hidden flex-1 text-left sm:block">Search…</span>
             <span className="kbd hidden sm:inline-flex">⌘K</span>
           </button>
+          {workClock && <WorkTimer key={`${workClock.workedMinutes}-${workClock.running}-${workClock.onBreak}`} clock={workClock} />}
           <Link href="/notifications" className="btn-icon relative" aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}>
             <Icon d={ICONS.bell} />
             {unread > 0 && (
@@ -130,7 +146,7 @@ export function AppShell({
               </span>
             )}
           </Link>
-          <UserMenu name={name} role={role} signOut={signOut} />
+          <UserMenu name={name} role={role} signOut={signOut} halfDayBefore={workClock?.running ? halfDayBefore : null} />
         </header>
         <main className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8 lg:py-7">{children}</main>
       </div>

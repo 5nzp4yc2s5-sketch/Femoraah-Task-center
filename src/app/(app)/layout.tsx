@@ -8,6 +8,32 @@ import { ToastHost } from '@/components/toast';
 import { ROLE_LABELS } from '@/lib/types';
 import { signOutAction } from '../auth-actions';
 import { createClient } from '@/lib/supabase/server';
+import { fmtClock } from '@/lib/format';
+import type { AttendanceRow } from '@/lib/types';
+import type { WorkClock } from '@/components/shell/work-timer';
+import { HALF_DAY_EARLY_MINUTES } from './attendance/lib';
+
+/** Today's own attendance for the top-bar timer. Null when not signed in today or no schedule row. */
+async function workClock(memberId: string): Promise<{ clock: WorkClock | null; halfDayBefore: string | null }> {
+  const none = { clock: null, halfDayBefore: null };
+  const supabase = await createClient();
+  const { data: summary } = await supabase.rpc('my_summary');
+  const today: string | null = typeof summary?.today === 'string' ? summary.today : null;
+  if (!today) return none;
+  const { data } = await supabase.rpc('attendance_days_report', { p_from: today, p_to: today, p_member: memberId, p_team: null });
+  const r = ((data ?? []) as AttendanceRow[]).find((x) => x.member_id === memberId);
+  if (!r || !r.first_login) return none;
+  const working = r.day_type === 'Working Day' && !!r.scheduled_end;
+  return {
+    clock: {
+      workedMinutes: r.worked_minutes,
+      running: r.open_session && !r.on_break,
+      onBreak: r.on_break,
+      logoutAt: working ? fmtClock(r.scheduled_end, r.tz) : null,
+    },
+    halfDayBefore: working ? new Date(Date.parse(r.scheduled_end!) - HALF_DAY_EARLY_MINUTES * 60_000).toISOString() : null,
+  };
+}
 
 /** Make today's reminders (due, overdue, waiting for review), then count what is unread. */
 async function unreadCount(): Promise<number> {
@@ -19,7 +45,11 @@ async function unreadCount(): Promise<number> {
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const [me, brand, jar] = await Promise.all([requireMe(), getBrand(), cookies()]);
-  const [canFinance, unread] = await Promise.all([getFinanceAccess(me.role), unreadCount().catch(() => 0)]);
+  const [canFinance, unread, timer] = await Promise.all([
+    getFinanceAccess(me.role),
+    unreadCount().catch(() => 0),
+    workClock(me.memberId).catch(() => ({ clock: null, halfDayBefore: null })),
+  ]);
   return (
     <>
       <AppShell
@@ -30,6 +60,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         unread={unread}
         signOut={signOutAction}
         initialCollapsed={jar.get(SIDEBAR_COOKIE)?.value === 'collapsed'}
+        workClock={timer.clock}
+        halfDayBefore={timer.halfDayBefore}
       >
         {children}
       </AppShell>

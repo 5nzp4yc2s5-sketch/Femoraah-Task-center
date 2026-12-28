@@ -29,7 +29,30 @@ export const FLAG_TYPES = [
   'Incomplete Session',
   'Repeated Late Login',
   'Repeated Early Logout',
+  'Shared Device',
 ] as const;
+
+/** Signing out this many minutes (or more) before the scheduled end makes the day a Half Day, unless an admin approves it. */
+export const HALF_DAY_EARLY_MINUTES = 30;
+
+export function isHalfDayFlag(f: Pick<FlagRow, 'flag_type' | 'minutes'>): boolean {
+  return f.flag_type === 'Early Logout' && (f.minutes ?? 0) >= HALF_DAY_EARLY_MINUTES;
+}
+
+/** The name shown for an exception: an early logout of 30+ minutes reads as a Half Day. */
+export function flagTitle(f: Pick<FlagRow, 'flag_type' | 'minutes'>): string {
+  return isHalfDayFlag(f) ? 'Half Day (early logout)' : f.flag_type;
+}
+
+/** Half Day state of a person-day: marked, sent to the manager, or approved as a full day. */
+export type HalfDay = 'half' | 'sent' | 'approved';
+
+export function halfDayState(f: Pick<FlagRow, 'flag_type' | 'minutes' | 'decision' | 'employee_explanation' | 'status'>): HalfDay | null {
+  if (!isHalfDayFlag(f)) return null;
+  if (f.decision === 'Approved' || f.decision === 'Waived') return 'approved';
+  if (!f.decision && f.status !== 'Resolved' && f.employee_explanation) return 'sent';
+  return 'half';
+}
 
 /** ISO weekday 1 = Mon … 7 = Sun. */
 export const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;

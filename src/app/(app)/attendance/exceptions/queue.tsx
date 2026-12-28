@@ -7,7 +7,7 @@ import { LocalTime } from '@/components/local-time';
 import { ConfirmAction } from '@/components/forms';
 import { EmptyState } from '@/components/ui';
 import { decideFlagsAction, reopenFlagAction } from '../actions';
-import type { Decision } from '../lib';
+import { flagTitle, type Decision } from '../lib';
 
 export interface ExceptionRow {
   id: string;
@@ -157,7 +157,7 @@ export function ExceptionQueue({ rows }: { rows: ExceptionRow[] }) {
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="font-medium text-slate-900">
-                        {r.member_name} · {r.flag_type}
+                        {r.member_name} · {flagTitle(r)}
                       </div>
                       <div className="text-xs text-slate-500">
                         {fmtDate(r.work_date)}

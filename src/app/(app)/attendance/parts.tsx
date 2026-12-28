@@ -7,8 +7,8 @@ import { LocalTime } from '@/components/local-time';
 import { EmptyState } from '@/components/ui';
 import { ActionForm, ConfirmAction, SubmitButton } from '@/components/forms';
 import { decideCorrectionAction, explainFlagAction } from './actions';
-import { flagAmount, flagState, type CorrectionRow, type FlagRow } from './lib';
-import type { AttendanceSettings, Recorded } from './data';
+import { flagAmount, flagState, flagTitle, halfDayState, type CorrectionRow, type FlagRow, type HalfDay } from './lib';
+import type { AttendanceSettings, LoginIp, Recorded } from './data';
 
 const pill = 'inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium';
 
@@ -22,14 +22,22 @@ export function PrivacyNote({ settings }: { settings: AttendanceSettings | null 
           Only these are recorded: the time you sign in with your PIN, the time you sign out, and the start and end of any break you take with the
           Break button. All use the server&apos;s clock, not the device&apos;s, and nobody can edit them directly.
         </li>
-        <li>No keystrokes, screenshots, webcam footage, location or other device activity are collected.</li>
+        <li>
+          At sign-in, the network (IP) address and its rough city are recorded, and your browser keeps a random device code. Each phone or laptop
+          can sign in to only one account per day; a blocked attempt is shown to the admin.
+        </li>
+        <li>No keystrokes, screenshots, webcam footage, exact location or other device activity are collected.</li>
+        <li>
+          Signing out 30 minutes or more before your scheduled end marks the day as a <strong>Half Day</strong>. You can send it to your manager,
+          who can approve it as a full day.
+        </li>
         <li>
           If you close the browser without signing out, the session is marked <strong>Incomplete Session</strong>
           {settings ? ` after ${settings.expiryHours} hours or at the end of the day` : ' when the sign-in expires or the day ends'}. No logout time is
           guessed; you can request a correction.
         </li>
         <li>
-          Flags (late login, early logout, no login, incomplete session, long break, repeated patterns) are prompts to check, not findings of
+          Flags (late login, early logout, no login, incomplete session, long break, shared device, repeated patterns) are prompts to check, not findings of
           misconduct. You can add an explanation to any flag; an admin approves, rejects or waives it. Corrections are approved by an admin with the
           original times kept on record.
         </li>
@@ -135,6 +143,8 @@ export function AttendanceTable({
   flagsHref,
   correctHref,
   employeeHref,
+  ips,
+  halfDays,
   empty,
 }: {
   rows: AttendanceRow[];
@@ -143,6 +153,10 @@ export function AttendanceTable({
   flagsHref?: string;
   correctHref?: (r: AttendanceRow) => string | null;
   employeeHref?: (r: AttendanceRow) => string;
+  /** Sign-in networks per "member|date"; when given, a Login IP column is shown. */
+  ips?: Map<string, LoginIp[]>;
+  /** Half Day marks per "member|date". */
+  halfDays?: Map<string, HalfDay>;
   empty: { title: string; body?: string; action?: ReactNode };
 }) {
   if (rows.length === 0) return <EmptyState title={empty.title} body={empty.body} action={empty.action} />;
@@ -187,11 +201,13 @@ export function AttendanceTable({
                 <dt className="text-xs text-slate-500">Login{r.day_type === 'Working Day' ? ` (scheduled ${fmtClock(r.scheduled_start, r.tz)})` : ''}</dt>
                 <dd className="tabular-nums">{fmtClock(r.first_login, r.tz)}</dd>
                 <dd className="mt-1"><LoginStatusCell r={r} /></dd>
+                {ips && r.first_login && <dd className="mt-1"><IpCell list={ips.get(key(r))} /></dd>}
               </div>
               <div>
                 <dt className="text-xs text-slate-500">Logout{r.day_type === 'Working Day' ? ` (scheduled ${fmtClock(r.scheduled_end, r.tz)})` : ''}</dt>
                 <dd className="tabular-nums">{fmtClock(r.last_logout, r.tz)}</dd>
                 <dd className="mt-1"><LogoutStatusCell r={r} /></dd>
+                <HalfDayTag state={halfDays?.get(key(r))} />
               </div>
             </dl>
             {r.incomplete_sessions > 0 && (
@@ -214,6 +230,7 @@ export function AttendanceTable({
               {showEmployee && <th>Employee</th>}
               <th>Scheduled Start</th>
               <th>Actual Login</th>
+              {ips && <th>Login IP</th>}
               <th>Login Status</th>
               <th>Scheduled End</th>
               <th>Actual Logout</th>
@@ -249,10 +266,14 @@ export function AttendanceTable({
                 )}
                 <td className="whitespace-nowrap">{scheduled(r, r.scheduled_start)}</td>
                 <td className="whitespace-nowrap tabular-nums">{fmtClock(r.first_login, r.tz)}</td>
+                {ips && <td className="whitespace-nowrap">{r.first_login ? <IpCell list={ips.get(key(r))} /> : <span className="text-slate-400">—</span>}</td>}
                 <td><LoginStatusCell r={r} /></td>
                 <td className="whitespace-nowrap">{scheduled(r, r.scheduled_end)}</td>
                 <td className="whitespace-nowrap tabular-nums">{fmtClock(r.last_logout, r.tz)}</td>
-                <td><LogoutStatusCell r={r} /></td>
+                <td>
+                  <LogoutStatusCell r={r} />
+                  <HalfDayTag state={halfDays?.get(key(r))} />
+                </td>
                 <td><BreakCell r={r} /></td>
                 <td><HoursCell r={r} /></td>
               </tr>
@@ -261,6 +282,31 @@ export function AttendanceTable({
         </table>
       </div>
     </>
+  );
+}
+
+/** "Half Day", "Half Day · sent for approval" or "Approved as full day" under the logout status. */
+function HalfDayTag({ state }: { state: HalfDay | undefined }) {
+  if (!state) return null;
+  const look =
+    state === 'approved'
+      ? { text: 'Approved as full day', cls: 'bg-emerald-50 text-emerald-800 ring-emerald-200' }
+      : state === 'sent'
+        ? { text: 'Half Day · sent for approval', cls: 'bg-amber-50 text-amber-900 ring-amber-200' }
+        : { text: 'Half Day', cls: 'bg-red-50 text-red-800 ring-red-200' };
+  return <span className={`mt-1 inline-flex rounded-md px-1.5 py-0.5 text-xs font-medium ring-1 ring-inset ${look.cls}`}>{look.text}</span>;
+}
+
+/** The sign-in network of a day: first address and place, with any other addresses on hover. */
+function IpCell({ list }: { list: LoginIp[] | undefined }) {
+  if (!list || list.length === 0) return <span className="text-xs text-slate-400" title="Signed in before IP tagging started">Not recorded</span>;
+  const [first, ...rest] = list;
+  return (
+    <span className="block text-xs" title={list.map((x) => (x.place ? `${x.ip} (${x.place})` : x.ip)).join('\n')}>
+      <span className="font-mono text-slate-800">{first.ip}</span>
+      {rest.length > 0 && <span className="ml-1 rounded bg-amber-100 px-1 text-amber-800">+{rest.length} more</span>}
+      {first.place && <span className="block text-slate-500">{first.place}</span>}
+    </span>
   );
 }
 
@@ -302,11 +348,12 @@ export function FlagList({
         const tz = tzFor(f.member_id, f.work_date);
         const repeated = f.flag_type.startsWith('Repeated');
         const state = flagState(f);
+        const half = halfDayState(f);
         return (
           <li key={f.id} className={`card border-l-4 p-4 ${f.status === 'Open' ? 'border-l-amber-500' : f.status === 'Reviewed' ? 'border-l-slate-400' : 'border-l-green-600'}`}>
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <div className="font-medium text-slate-900">{f.flag_type}</div>
+                <div className="font-medium text-slate-900">{flagTitle(f)}</div>
                 <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-slate-500">
                   <span>{fmtDate(f.work_date)}</span>
                 </div>
@@ -328,6 +375,9 @@ export function FlagList({
               </div>
             </dl>
             <p className="mt-3 text-sm text-slate-700">{f.reason}</p>
+            {half === 'half' && <p className="mt-1 text-sm font-medium text-red-700">This day is marked as a Half Day. Send it to your manager if it should count as a full day.</p>}
+            {half === 'sent' && <p className="mt-1 text-sm font-medium text-amber-800">Sent to your manager for approval.</p>}
+            {half === 'approved' && <p className="mt-1 text-sm font-medium text-emerald-700">Approved: this day counts as a full day.</p>}
             <div className="mt-3 rounded-lg bg-navy-50 px-3 py-2 text-sm">
               <div className="text-[13px] font-medium text-slate-500">Your explanation</div>
               <p className={`mt-0.5 whitespace-pre-wrap ${f.employee_explanation ? 'text-slate-800' : 'text-slate-500'}`}>{f.employee_explanation || 'No explanation yet.'}</p>
@@ -341,13 +391,15 @@ export function FlagList({
             )}
             {f.status !== 'Resolved' && (
               <details className="mt-3">
-                <summary className="cursor-pointer text-sm font-medium text-navy-700">{f.employee_explanation ? 'Edit explanation' : 'Add explanation'}</summary>
+                <summary className="cursor-pointer text-sm font-medium text-navy-700">
+                  {half ? (f.employee_explanation ? 'Edit your request' : 'Send to manager for approval') : f.employee_explanation ? 'Edit explanation' : 'Add explanation'}
+                </summary>
                 <ActionForm action={explainFlagAction} className="mt-2 space-y-2">
                   <input type="hidden" name="id" value={f.id} />
                   <label className="label" htmlFor={`ex-${f.id}`}>Explanation</label>
                   <textarea id={`ex-${f.id}`} name="explanation" rows={3} className="input" required minLength={3} maxLength={1000} defaultValue={f.employee_explanation} placeholder="e.g. Metro delay; I informed my lead at 9:50" />
                   <div className="flex justify-end">
-                    <SubmitButton className="btn-secondary">Save explanation</SubmitButton>
+                    <SubmitButton className="btn-secondary">{half ? 'Send for approval' : 'Save explanation'}</SubmitButton>
                   </div>
                 </ActionForm>
               </details>

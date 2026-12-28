@@ -1,7 +1,7 @@
 import 'server-only';
 import { createClient } from '@/lib/supabase/server';
 import type { AttendanceRow } from '@/lib/types';
-import { DEFAULT_TZ, scheduleOn, type ScheduleRow } from './lib';
+import { DEFAULT_TZ, HALF_DAY_EARLY_MINUTES, halfDayState, scheduleOn, type FlagRow, type HalfDay, type ScheduleRow } from './lib';
 
 type Supa = Awaited<ReturnType<typeof createClient>>;
 
@@ -144,4 +144,52 @@ export interface ScheduleOverview {
 export async function scheduleOverview(supabase: Supa, date?: string): Promise<{ rows: ScheduleOverview[]; error?: string }> {
   const { data, error } = await supabase.rpc('schedule_overview', { p_date: date ?? null });
   return { rows: (data ?? []) as ScheduleOverview[], error: error?.message };
+}
+
+export interface LoginIp {
+  ip: string;
+  place: string | null;
+}
+
+/**
+ * Sign-in networks per person-day ("member|date"), in sign-in order, one entry per distinct address.
+ * Admins see everyone (row-level security); others only themselves.
+ */
+export async function loginIps(supabase: Supa, from: string, to: string, member?: string | null): Promise<Map<string, LoginIp[]>> {
+  let q = supabase
+    .from('attendance_sessions')
+    .select('member_id, work_date, login_at, login_ip, login_place')
+    .gte('work_date', from)
+    .lte('work_date', to)
+    .not('login_ip', 'is', null);
+  if (member) q = q.eq('member_id', member);
+  const { data } = await q.order('login_at', { ascending: true }).limit(5000);
+  const out = new Map<string, LoginIp[]>();
+  type S = { member_id: string; work_date: string; login_ip: string; login_place: string | null };
+  for (const s of (data ?? []) as S[]) {
+    const key = `${s.member_id}|${s.work_date}`;
+    const list = out.get(key) ?? [];
+    if (!list.some((x) => x.ip === s.login_ip)) list.push({ ip: s.login_ip, place: s.login_place });
+    out.set(key, list);
+  }
+  return out;
+}
+
+/** Half Day state per person-day ("member|date"), from early-logout exceptions of 30+ minutes. */
+export async function halfDays(supabase: Supa, from: string, to: string, member?: string | null): Promise<Map<string, HalfDay>> {
+  let q = supabase
+    .from('attendance_flags')
+    .select('member_id, work_date, flag_type, minutes, decision, employee_explanation, status')
+    .eq('flag_type', 'Early Logout')
+    .gte('minutes', HALF_DAY_EARLY_MINUTES)
+    .gte('work_date', from)
+    .lte('work_date', to);
+  if (member) q = q.eq('member_id', member);
+  const { data } = await q.limit(5000);
+  const out = new Map<string, HalfDay>();
+  for (const f of (data ?? []) as Pick<FlagRow, 'member_id' | 'work_date' | 'flag_type' | 'minutes' | 'decision' | 'employee_explanation' | 'status'>[]) {
+    const s = halfDayState(f);
+    if (s) out.set(`${f.member_id}|${f.work_date}`, s);
+  }
+  return out;
 }

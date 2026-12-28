@@ -1,6 +1,8 @@
 import { createClient } from '@/lib/supabase/server';
 import { fmtClock } from '@/lib/format';
 import type { AttendanceRow } from '@/lib/types';
+import { halfDays, loginIps, type LoginIp } from '../data';
+import type { HalfDay } from '../lib';
 import { MAX_RANGE_DAYS, UUID_RE, applyFilters, csvField, daysBetween, parseFilters, validDate } from '../lib';
 
 const HEADER = [
@@ -8,11 +10,14 @@ const HEADER = [
   'Date',
   'Scheduled Start',
   'Actual Login',
+  'Login IP',
+  'Login Place',
   'Login Status',
   'Minutes Late',
   'Scheduled End',
   'Actual Logout',
   'Logout Status',
+  'Half Day',
   'Minutes Early',
   'Overtime Minutes',
   'Hours Worked',
@@ -34,18 +39,23 @@ function clock(iso: string | null, tz: string): string {
   return iso ? fmtClock(iso, tz) : '';
 }
 
-function csvRow(r: AttendanceRow): string {
+function csvRow(r: AttendanceRow, ips: Map<string, LoginIp[]>, half: Map<string, HalfDay>): string {
   const working = r.day_type === 'Working Day';
+  const ip = ips.get(`${r.member_id}|${r.work_date}`) ?? [];
+  const hd = half.get(`${r.member_id}|${r.work_date}`);
   return [
     r.member_name,
     r.work_date,
     working ? clock(r.scheduled_start, r.tz) : '',
     clock(r.first_login, r.tz),
+    ip.map((x) => x.ip).join(' '),
+    ip.map((x) => x.place ?? '').filter(Boolean).join(' | '),
     r.login_status,
     r.minutes_late,
     working ? clock(r.scheduled_end, r.tz) : '',
     clock(r.last_logout, r.tz),
     r.logout_status,
+    hd === 'half' ? 'Half Day' : hd === 'sent' ? 'Half Day (sent for approval)' : hd === 'approved' ? 'Approved as full day' : '',
     r.minutes_early,
     r.minutes_overtime,
     (r.worked_minutes / 60).toFixed(2),
@@ -98,7 +108,8 @@ export async function GET(request: Request) {
 
   const { filters } = parseFilters({ ...sp, date: undefined, from, to }, today);
   const rows = applyFilters((data ?? []) as AttendanceRow[], filters);
-  const body = [HEADER.join(','), ...rows.map(csvRow)].join('\r\n') + '\r\n';
+  const [ips, half] = await Promise.all([loginIps(supabase, from, to, sp.member || null), halfDays(supabase, from, to, sp.member || null)]);
+  const body = [HEADER.join(','), ...rows.map((r) => csvRow(r, ips, half))].join('\r\n') + '\r\n';
   return new Response(body, {
     status: 200,
     headers: {
