@@ -8,7 +8,7 @@ import { ActionForm, SubmitButton } from '@/components/forms';
 import { addBreakAction, requestCorrectionAction } from './actions';
 import { AttendanceTable, CorrectionList, FlagList, HoursCell, LoginStatusCell, LogoutStatusCell, PrivacyNote, TimeZoneNote } from './parts';
 import { BreakControl } from './break-control';
-import { attendanceSettings, loadDays, loadSchedules, memberNames, recordedTimes } from './data';
+import { attendanceSettings, halfDays, loadDays, loadSchedules, memberNames, recordedTimes } from './data';
 import { DEFAULT_TZ, daysLabel, hhmm, scheduleOn, sortFlags, validDate, type CorrectionRow, type FlagRow } from './lib';
 
 const HISTORY_DAYS = 30;
@@ -20,13 +20,14 @@ export async function MyAttendance({ me, today, correct }: { me: Me; today: stri
   const from = addDays(today, -(HISTORY_DAYS - 1));
 
   const refresh = await supabase.rpc('attendance_refresh', { p_from: from, p_to: today });
-  const [report, flagRes, corrRes, schedules, names, settings] = await Promise.all([
+  const [report, flagRes, corrRes, schedules, names, settings, half] = await Promise.all([
     loadDays(supabase, from, today),
     supabase.from('attendance_flags').select('*').eq('member_id', me.memberId).order('work_date', { ascending: false }).limit(200),
     supabase.from('attendance_corrections').select('*').eq('member_id', me.memberId).order('created_at', { ascending: false }).limit(50),
     loadSchedules(supabase, me.memberId),
     memberNames(supabase),
     attendanceSettings(supabase),
+    halfDays(supabase, from, today, me.memberId),
   ]);
 
   const rows = report.rows.filter((r) => r.member_id === me.memberId);
@@ -105,6 +106,7 @@ export async function MyAttendance({ me, today, correct }: { me: Me; today: stri
         showEmployee={false}
         showDate
         flagsHref="#flags"
+        halfDays={half}
         correctHref={(r) => (r.day_type === 'Working Day' || r.first_login ? `/attendance?correct=${r.work_date}#request` : null)}
         empty={
           report.error

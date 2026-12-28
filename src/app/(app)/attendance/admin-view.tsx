@@ -7,7 +7,7 @@ import { EmptyState, Notice, PageHeader, SectionTitle, StatCard } from '@/compon
 import { ActionForm, ConfirmAction, SubmitButton } from '@/components/forms';
 import { AttendanceTable, CorrectionList, PrivacyNote, TimeZoneNote } from './parts';
 import { addBreakAction, voidBreakAction } from './actions';
-import { attendanceSettings, loadDays, loadSchedules, loadTeams, memberNames, recordedTimes } from './data';
+import { attendanceSettings, loadDays, loadSchedules, halfDays, loadTeams, loginIps, memberNames, recordedTimes } from './data';
 import { FilterForm } from '@/components/filters';
 import {
   DEFAULT_TZ,
@@ -61,7 +61,7 @@ export async function AdminAttendance({ sp, today }: { sp: AttendanceSearch; tod
   let decidedQuery = supabase.from('attendance_corrections').select('*').neq('status', 'Pending');
   if (f.member) decidedQuery = decidedQuery.eq('member_id', f.member);
 
-  const [report, flagRes, breakRes, pendingRes, decidedRes, members, names, schedules, settings, teams] = await Promise.all([
+  const [report, flagRes, breakRes, pendingRes, decidedRes, members, names, schedules, settings, teams, ips, half] = await Promise.all([
     loadDays(supabase, f.from, f.to, { team: f.team }),
     flagQuery,
     breakQuery.order('start_at', { ascending: false }).limit(300),
@@ -72,6 +72,8 @@ export async function AdminAttendance({ sp, today }: { sp: AttendanceSearch; tod
     loadSchedules(supabase),
     attendanceSettings(supabase),
     loadTeams(supabase),
+    loginIps(supabase, f.from, f.to, f.member),
+    halfDays(supabase, f.from, f.to, f.member),
   ]);
 
   const rows = report.rows;
@@ -250,6 +252,8 @@ export async function AdminAttendance({ sp, today }: { sp: AttendanceSearch; tod
         showDate={f.isRange}
         flagsHref={exceptionsHref}
         employeeHref={f.member ? undefined : (r) => q({ member: r.member_id })}
+        ips={ips}
+        halfDays={half}
         empty={
           report.error
             ? { title: 'Attendance could not be loaded', body: 'Please refresh the page to try again.' }
