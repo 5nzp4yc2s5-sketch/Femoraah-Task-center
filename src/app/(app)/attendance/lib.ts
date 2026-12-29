@@ -32,23 +32,28 @@ export const FLAG_TYPES = [
   'Shared Device',
 ] as const;
 
-/** Signing out this many minutes (or more) before the scheduled end makes the day a Half Day, unless an admin approves it. */
+/** Sign-out grace: signing out up to this many minutes before the scheduled end is still a full day; earlier is a Half Day,
+ *  unless the approver counts it as a full day. HR Settings can change it (this is the default). */
 export const HALF_DAY_EARLY_MINUTES = 30;
 
-export function isHalfDayFlag(f: Pick<FlagRow, 'flag_type' | 'minutes'>): boolean {
-  return f.flag_type === 'Early Logout' && (f.minutes ?? 0) >= HALF_DAY_EARLY_MINUTES;
+export function isHalfDayFlag(f: Pick<FlagRow, 'flag_type' | 'minutes'>, grace: number | null = HALF_DAY_EARLY_MINUTES): boolean {
+  if (grace == null) return false;
+  return f.flag_type === 'Early Logout' && (f.minutes ?? 0) > grace;
 }
 
-/** The name shown for an exception: an early logout of 30+ minutes reads as a Half Day. */
-export function flagTitle(f: Pick<FlagRow, 'flag_type' | 'minutes'>): string {
-  return isHalfDayFlag(f) ? 'Half Day (early logout)' : f.flag_type;
+/** The name shown for an exception: an early logout past the sign-out grace reads as a Half Day. */
+export function flagTitle(f: Pick<FlagRow, 'flag_type' | 'minutes'>, grace: number | null = HALF_DAY_EARLY_MINUTES): string {
+  return isHalfDayFlag(f, grace) ? 'Half Day (early logout)' : f.flag_type;
 }
 
 /** Half Day state of a person-day: marked, sent to the manager, or approved as a full day. */
 export type HalfDay = 'half' | 'sent' | 'approved';
 
-export function halfDayState(f: Pick<FlagRow, 'flag_type' | 'minutes' | 'decision' | 'employee_explanation' | 'status'>): HalfDay | null {
-  if (!isHalfDayFlag(f)) return null;
+export function halfDayState(
+  f: Pick<FlagRow, 'flag_type' | 'minutes' | 'decision' | 'employee_explanation' | 'status'>,
+  grace: number | null = HALF_DAY_EARLY_MINUTES,
+): HalfDay | null {
+  if (!isHalfDayFlag(f, grace)) return null;
   if (f.decision === 'Approved' || f.decision === 'Waived') return 'approved';
   if (!f.decision && f.status !== 'Resolved' && f.employee_explanation) return 'sent';
   return 'half';

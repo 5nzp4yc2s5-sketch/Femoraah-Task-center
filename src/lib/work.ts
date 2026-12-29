@@ -75,6 +75,8 @@ export interface NotificationRow {
   id: string;
   kind: string;
   task_id: string | null;
+  /** HR notifications: the page inside the app to open. */
+  link?: string | null;
   title: string;
   body: string;
   created_at: string;

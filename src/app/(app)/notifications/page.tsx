@@ -21,13 +21,14 @@ const ICON: Record<string, { tone: string; d: string }> = {
   due_soon: { tone: 'bg-amber-100 text-amber-800', d: 'M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z' },
   overdue: { tone: 'bg-red-100 text-red-700', d: 'M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z' },
   review_waiting: { tone: 'bg-violet-100 text-violet-700', d: 'M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z' },
+  hr: { tone: 'bg-teal-100 text-teal-800', d: 'M17 20h5v-2a3 3 0 00-5.4-1.8M9 20H2v-2a3 3 0 015.4-1.8M15 7a3 3 0 11-6 0 3 3 0 016 0z' },
 };
 
 export default async function Notifications({ searchParams }: { searchParams: Promise<{ all?: string }> }) {
   const sp = await searchParams;
   await requireMe();
   const supabase = await createClient();
-  let q = supabase.from('notifications').select('id, kind, task_id, title, body, created_at, read_at').order('created_at', { ascending: false }).limit(150);
+  let q = supabase.from('notifications').select('id, kind, task_id, link, title, body, created_at, read_at').order('created_at', { ascending: false }).limit(150);
   if (!sp.all) q = q.gte('created_at', new Date(Date.now() - 30 * 864e5).toISOString());
   const { data, error } = await q;
   const rows = (data ?? []) as NotificationRow[];
@@ -36,7 +37,7 @@ export default async function Notifications({ searchParams }: { searchParams: Pr
     <div className="max-w-3xl">
       <PageHeader
         title="Notifications"
-        subtitle="Assignments, reviews, feedback and deadlines. Tap one to open its task."
+        subtitle="Assignments, reviews, feedback, deadlines and HR updates. Tap one to open it."
         actions={
           unread > 0 ? (
             <form action={markReadAction}>
@@ -55,6 +56,7 @@ export default async function Notifications({ searchParams }: { searchParams: Pr
               <form action={openNotificationAction}>
                 <input type="hidden" name="id" value={n.id} />
                 {n.task_id && <input type="hidden" name="task_id" value={n.task_id} />}
+                {n.link && <input type="hidden" name="link" value={n.link} />}
                 <button
                   className={`card flex w-full items-start gap-3 px-4 py-3 text-left transition-all hover:-translate-y-px hover:border-line-strong hover:shadow-sm ${n.read_at ? 'opacity-70' : ''}`}
                 >

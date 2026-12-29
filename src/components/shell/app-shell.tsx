@@ -50,7 +50,7 @@ function UserMenu({ name, role, signOut, halfDayBefore }: { name: string; role: 
           action={signOut}
           onSubmit={(e) => {
             if (halfDayBefore && Date.now() < Date.parse(halfDayBefore) &&
-                !window.confirm('Signing out now is more than 30 minutes before your shift ends. If you don’t sign back in today, the day will be marked as a Half Day. Sign out anyway?')) {
+                !window.confirm('Signing out now is earlier than the sign-out grace allows. If you don’t sign back in today, the day will be marked as a Half Day. Sign out anyway?')) {
               e.preventDefault();
             }
           }}

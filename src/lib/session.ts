@@ -102,3 +102,32 @@ export async function requireArea(area: AdminArea): Promise<Me> {
   if (!me.areas[area]) redirect('/?error=admins-only');
   return me;
 }
+
+export interface HrAccess {
+  /** HR Administrator: full HR access (the Super Admin always). */
+  hrAdmin: boolean;
+  /** Payroll Manager: salaries, payroll runs and slips. */
+  payroll: boolean;
+  /** Attendance Approver: half days, leave requests. */
+  approver: boolean;
+  any: boolean;
+}
+
+const NO_HR: HrAccess = { hrAdmin: false, payroll: false, approver: false, any: false };
+
+/** The person's HR roles. Every HR function checks the same roles again in the database. */
+export const getHrAccess = cache(async (): Promise<HrAccess> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('hr_access');
+  if (error || !data) return NO_HR;
+  const d = data as { hr_admin?: boolean; payroll?: boolean; approver?: boolean; any?: boolean };
+  return { hrAdmin: !!d.hr_admin, payroll: !!d.payroll, approver: !!d.approver, any: !!d.any };
+});
+
+/** HR Centre pages. With a role given, that role (or HR Administrator) is needed. */
+export async function requireHr(role?: 'hrAdmin' | 'payroll' | 'approver'): Promise<Me & { hr: HrAccess }> {
+  const me = await requireMe();
+  const hr = await getHrAccess();
+  if (!hr.any || (role && !hr[role] && !hr.hrAdmin)) redirect('/?error=hr-only');
+  return { ...me, hr };
+}
