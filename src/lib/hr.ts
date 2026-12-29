@@ -21,7 +21,7 @@ export interface HrDay {
   d: string;
   k: DayKind;
   /** Why it is a half day (or an absence for too few hours). */
-  r: 'early' | 'late' | 'short' | null;
+  r: 'early' | 'late' | 'short' | 'sandwich' | null;
   m: number | null;
   late: boolean;
   /** Signed in but no sign-out recorded. */
@@ -50,10 +50,11 @@ export function dayKindShown(day: HrDay): DayKind {
   return day.k === 'half' && day.st === 'Approved' ? 'present' : day.k;
 }
 
-export const RULE_TEXT: Record<'early' | 'late' | 'short', string> = {
+export const RULE_TEXT: Record<'early' | 'late' | 'short' | 'sandwich', string> = {
   early: 'Signed out early',
   late: 'Signed in late',
   short: 'Too few hours',
+  sandwich: 'Sandwich rule: off day between leave days',
 };
 
 export interface HrCounts {
@@ -248,10 +249,42 @@ export interface LeaveBalance {
   leave_type: string;
   paid: boolean;
   can_apply: boolean;
+  /** This year's total: the yearly allowance plus days carried in and any opening balance. */
   allowed: number | null;
+  yearly?: number | null;
+  carried?: number;
+  opening?: number;
+  carry_forward?: boolean;
   used: number;
   pending: number;
   left: number | null;
+}
+
+export interface LeaveRuleType {
+  leave_type: string;
+  paid: boolean;
+  can_apply: boolean;
+  default_yearly: number | null;
+  default_carry: boolean;
+  carry_max: number | null;
+  yearly_days: number | null;
+  carry_forward: boolean | null;
+  opening_days: number;
+}
+
+export interface LeaveRules {
+  sandwich_rule: boolean;
+  leave_year_start: number;
+  types: LeaveRuleType[];
+}
+
+/** "incl. 2 carried from last year", or '' when nothing was carried in or opened with. */
+export function carriedText(b: Pick<LeaveBalance, 'carried' | 'opening'>): string {
+  const parts: string[] = [];
+  const d = (n: number) => `${fmtDays(n)} day${n === 1 ? '' : 's'}`;
+  if (b.carried && Number(b.carried) > 0) parts.push(`${d(Number(b.carried))} carried from last year`);
+  if (b.opening && Number(b.opening) > 0) parts.push(`${d(Number(b.opening))} opening balance`);
+  return parts.length ? `incl. ${parts.join(' and ')}` : '';
 }
 
 export interface LeaveRequest {

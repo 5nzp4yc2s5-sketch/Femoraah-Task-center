@@ -3,10 +3,10 @@ import { notFound, redirect } from 'next/navigation';
 import { requireHr } from '@/lib/session';
 import { createClient } from '@/lib/supabase/server';
 import { fmtDate, friendlyError } from '@/lib/format';
-import { HR_ROLES, daysOf, fmtDays, inr, monthKey, monthLabel, rupeesField, shiftMonth, type Employee, type HrRole, type LeaveBalance, type SalaryStructure } from '@/lib/hr';
+import { HR_ROLES, carriedText, daysOf, fmtDays, inr, monthKey, monthLabel, rupeesField, shiftMonth, type Employee, type HrRole, type LeaveBalance, type LeaveRules, type SalaryStructure } from '@/lib/hr';
 import { ActionForm, ConfirmAction, SubmitButton } from '@/components/forms';
 import { BackLink, DetailList, EmptyState, Notice, Panel } from '@/components/ui';
-import { saveEmployeeAction, voidSalaryAction } from '../../actions';
+import { saveEmployeeAction, saveLeaveRulesAction, voidSalaryAction } from '../../actions';
 import { Face, Money, Pill } from '../../parts';
 import { Field } from '../fields';
 import { SalaryForm } from './salary-form';
@@ -59,7 +59,12 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
   if (!(me.hr.hrAdmin || me.hr.payroll)) redirect('/hr');
   const today = new Date().toLocaleDateString('en-CA', { timeZone: me.timezone });
   const supabase = await createClient();
-  const [one, list] = await Promise.all([supabase.rpc('hr_employee_get', { p_member: id }), supabase.rpc('hr_employees_list')]);
+  const [one, list, rulesRes] = await Promise.all([
+    supabase.rpc('hr_employee_get', { p_member: id }),
+    supabase.rpc('hr_employees_list'),
+    supabase.rpc('hr_leave_rules', { p_member: id }),
+  ]);
+  const rules = (rulesRes.error ? null : rulesRes.data) as LeaveRules | null;
   if (one.error) {
     if (/not found/i.test(one.error.message)) notFound();
     return (
@@ -337,11 +342,107 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
                   <div className="mt-1 text-xs text-ink-3">
                     {fmtDays(b.used)} used{b.pending > 0 ? ` · ${fmtDays(b.pending)} waiting` : ''}
                   </div>
+                  {carriedText(b) && <div className="mt-0.5 text-xs text-ink-3">{carriedText(b)}</div>}
                 </div>
               ))}
             </div>
           )}
         </Panel>
+
+        {/* d2) Leave rules for this person */}
+        {rules && (
+          <Panel
+            title="Leave rules"
+            hint={`Empty boxes follow the leave type's own setting in HR Settings. Carry forward counts from ${rules.leave_year_start}.`}
+          >
+            {me.hr.hrAdmin ? (
+              <ActionForm action={saveLeaveRulesAction} className="space-y-4">
+                <input type="hidden" name="member_id" value={e.member_id} />
+                <label className="flex items-start gap-2.5 rounded-xl bg-subtle p-3.5 ring-1 ring-line">
+                  <input type="checkbox" name="sandwich_rule" defaultChecked={rules.sandwich_rule} className="mt-0.5 h-4 w-4" />
+                  <span>
+                    <span className="block text-sm font-semibold text-slate-900">Sandwich rule</span>
+                    <span className="block text-xs text-ink-3">
+                      A weekly off or holiday between two leave days counts as leave too, for example Saturday leave and Monday leave make Sunday leave as well.
+                    </span>
+                  </span>
+                </label>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="text-left text-xs text-ink-3">
+                        <th className="py-1.5 pr-3 font-medium">Leave type</th>
+                        <th className="py-1.5 pr-3 font-medium">Days a year</th>
+                        <th className="py-1.5 pr-3 font-medium">Unused days</th>
+                        <th className="py-1.5 font-medium">Opening balance {rules.leave_year_start}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-line">
+                      {rules.types
+                        .filter((t) => t.can_apply || t.yearly_days != null || t.carry_forward != null || Number(t.opening_days) > 0)
+                        .map((t) => (
+                          <tr key={t.leave_type}>
+                            <td className="py-2 pr-3 font-medium text-slate-800">
+                              <input type="hidden" name="leave_type" value={t.leave_type} />
+                              {t.leave_type}
+                            </td>
+                            <td className="py-2 pr-3">
+                              <input
+                                name={`yearly_${t.leave_type}`}
+                                type="number"
+                                step={0.5}
+                                min={0}
+                                max={366}
+                                defaultValue={t.yearly_days ?? ''}
+                                placeholder={t.default_yearly == null ? 'no limit' : String(Number(t.default_yearly))}
+                                className="input w-24 text-center tabular-nums"
+                                aria-label={`${t.leave_type}: days a year`}
+                              />
+                            </td>
+                            <td className="py-2 pr-3">
+                              <select
+                                name={`carry_${t.leave_type}`}
+                                defaultValue={t.carry_forward == null ? '' : t.carry_forward ? 'yes' : 'no'}
+                                className="input w-auto"
+                                aria-label={`${t.leave_type}: unused days`}
+                              >
+                                <option value="">{t.default_carry ? 'Carry forward (as the type)' : 'Lapse (as the type)'}</option>
+                                <option value="yes">Carry forward</option>
+                                <option value="no">Lapse at year end</option>
+                              </select>
+                            </td>
+                            <td className="py-2">
+                              <input
+                                name={`opening_${t.leave_type}`}
+                                type="number"
+                                step={0.5}
+                                min={0}
+                                max={366}
+                                defaultValue={Number(t.opening_days) > 0 ? Number(t.opening_days) : ''}
+                                placeholder="0"
+                                className="input w-20 text-center tabular-nums"
+                                aria-label={`${t.leave_type}: opening balance`}
+                              />
+                            </td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                </div>
+                <SubmitButton className="btn-primary btn-sm">Save leave rules</SubmitButton>
+              </ActionForm>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                <OnOff on={rules.sandwich_rule} label="Sandwich rule" />
+                {rules.types
+                  .filter((t) => (t.carry_forward ?? t.default_carry) && (t.yearly_days ?? t.default_yearly) != null)
+                  .map((t) => (
+                    <Pill key={t.leave_type} tone="green">{`${t.leave_type} carries forward`}</Pill>
+                  ))}
+              </div>
+            )}
+          </Panel>
+        )}
 
         {/* e) Payroll history */}
         {e.payroll_history !== null && (

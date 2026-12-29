@@ -56,12 +56,12 @@ export default async function HrSettingsPage() {
   const err = s.error ?? r.error ?? l.error;
   const settings = s.data as HrSettings | null;
   const people = (Array.isArray(r.data) ? r.data : []) as RoleRow[];
-  const saved = (Array.isArray(l.data) ? l.data : []) as { leave_type: string; paid: boolean; yearly_days: number | null; can_apply: boolean }[];
+  const saved = (Array.isArray(l.data) ? l.data : []) as { leave_type: string; paid: boolean; yearly_days: number | null; can_apply: boolean; carry_forward?: boolean; carry_max?: number | null }[];
   const policies = LEAVE_TYPES.map((t) => {
     const b = saved.find((x) => x.leave_type === t);
     return b
-      ? { type: t, paid: b.paid, allowed: b.yearly_days, can_apply: b.can_apply }
-      : { type: t, paid: t !== 'Unpaid Leave', allowed: null as number | null, can_apply: false };
+      ? { type: t, paid: b.paid, allowed: b.yearly_days, can_apply: b.can_apply, carry: !!b.carry_forward, carryMax: b.carry_max ?? null }
+      : { type: t, paid: t !== 'Unpaid Leave', allowed: null as number | null, can_apply: false, carry: false, carryMax: null as number | null };
   });
 
   return (
@@ -231,7 +231,7 @@ export default async function HrSettingsPage() {
       </Panel>
 
       {/* f) Leave policies */}
-      <Panel className="mt-5" title="Leave types" hint="Days a year: leave it empty for no limit.">
+      <Panel className="mt-5" title="Leave types" hint="Days a year: leave it empty for no limit. Carry forward off means unused days lapse at the year end. Each employee's page can change these for that person.">
         <div className="grid gap-3 sm:grid-cols-2">
           {policies.map((p) => (
             <ActionForm key={p.type} action={saveLeavePolicyAction} className="rounded-xl bg-subtle p-3.5 ring-1 ring-line">
@@ -257,6 +257,24 @@ export default async function HrSettingsPage() {
                     aria-label={`${p.type}: days a year`}
                   />
                   days a year
+                </label>
+                <label className="inline-flex items-center gap-1.5 text-sm text-slate-700">
+                  <input type="checkbox" name="carry_forward" defaultChecked={p.carry} className="h-4 w-4" /> Unused days carry forward
+                </label>
+                <label className="inline-flex items-center gap-1.5 text-sm text-slate-700">
+                  up to
+                  <input
+                    name="carry_max"
+                    type="number"
+                    step={0.5}
+                    min={0}
+                    max={366}
+                    className="input w-20 text-center tabular-nums"
+                    defaultValue={p.carryMax ?? ''}
+                    placeholder="any"
+                    aria-label={`${p.type}: most days carried forward`}
+                  />
+                  days
                 </label>
                 <SubmitButton className="btn-secondary btn-sm ml-auto">Save</SubmitButton>
               </div>

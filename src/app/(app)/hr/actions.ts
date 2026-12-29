@@ -203,8 +203,51 @@ export async function saveLeavePolicyAction(_prev: ActionState, fd: FormData): P
     p_can_apply: fd.get('can_apply') === 'on',
   });
   if (r.error) return { error: r.error };
+  const capRaw = field(fd, 'carry_max').trim();
+  const cap = capRaw === '' ? null : Number(capRaw);
+  if (cap !== null && (!Number.isFinite(cap) || cap < 0 || cap > 366 || Math.round(cap * 2) !== cap * 2)) {
+    return { error: 'Enter the most days that can carry over in whole or half days, or leave it empty for no cap' };
+  }
+  const c = await rpc('hr_leave_carry_save', { p_type: type, p_carry: fd.get('carry_forward') === 'on', p_max: cap });
+  if (c.error) return { error: c.error };
   done();
   return { ok: `${type} saved.` };
+}
+
+/** Half-day steps between 0 and 366; '' stays ''. Returns null when the value is not valid. */
+function halfDays(raw: string): string | null {
+  const t = raw.trim();
+  if (t === '') return '';
+  const n = Number(t);
+  return Number.isFinite(n) && n >= 0 && n <= 366 && Math.round(n * 2) === n * 2 ? String(n) : null;
+}
+
+/** One person's leave rules: the sandwich rule, and per leave type their allowance, carry forward and opening balance. */
+export async function saveLeaveRulesAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  await requireHr('hrAdmin');
+  const member = UUID.safeParse(field(fd, 'member_id'));
+  if (!member.success) return { error: 'Choose a person' };
+  const types: { leave_type: string; yearly_days: string; carry_forward: string; opening_days: string }[] = [];
+  for (const t of fd.getAll('leave_type').map(String)) {
+    const yearly = halfDays(field(fd, `yearly_${t}`));
+    const opening = halfDays(field(fd, `opening_${t}`));
+    if (yearly === null) return { error: `${t}: enter the days a year in whole or half days, or leave it empty` };
+    if (opening === null) return { error: `${t}: enter the opening balance in whole or half days` };
+    const carry = field(fd, `carry_${t}`);
+    types.push({
+      leave_type: t,
+      yearly_days: yearly,
+      carry_forward: carry === 'yes' ? 'true' : carry === 'no' ? 'false' : '',
+      opening_days: opening,
+    });
+  }
+  const r = await rpc('hr_leave_rules_save', {
+    p_member: member.data,
+    p: { sandwich_rule: fd.get('sandwich_rule') === 'on', types },
+  });
+  if (r.error) return { error: r.error };
+  done();
+  return { ok: 'Leave rules saved.' };
 }
 
 // ---------------------------------------------------------------------------

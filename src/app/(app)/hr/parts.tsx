@@ -59,6 +59,7 @@ function dayTitle(d: HrDay): string {
   if (d.late) parts.push('late sign-in');
   if (d.nl) parts.push('no sign-out');
   if (d.lt) parts.push(d.lt);
+  if (d.r === 'sandwich') parts.push('counted under the sandwich rule');
   return parts.filter(Boolean).join(' · ');
 }
 

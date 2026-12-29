@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { requireMe } from '@/lib/session';
 import { createClient } from '@/lib/supabase/server';
 import { fmtClock, fmtDate, friendlyError } from '@/lib/format';
-import { daysOf, fmtDays, inr, monthLabel, RULE_TEXT, shiftMonth, type HalfDayReview, type LeaveBalance, type LeaveRequest, type MySlip } from '@/lib/hr';
+import { carriedText, daysOf, fmtDays, inr, monthLabel, RULE_TEXT, shiftMonth, type HalfDayReview, type LeaveBalance, type LeaveRequest, type MySlip } from '@/lib/hr';
 import { EmptyState, Notice, PageHeader, Panel } from '@/components/ui';
 import { ActionForm, ConfirmAction, SubmitButton } from '@/components/forms';
 import { Face, Pill, STATUS_TONE } from '../hr/parts';
@@ -116,6 +116,7 @@ export default async function MyHrPage() {
                     {b.pending ? ` · ${fmtDays(b.pending)} waiting` : ''}
                     {!b.paid ? ' · unpaid' : ''}
                   </div>
+                  {carriedText(b) && <div className="text-[11.5px] text-ink-3">{carriedText(b)}</div>}
                 </div>
               ))}
             </div>

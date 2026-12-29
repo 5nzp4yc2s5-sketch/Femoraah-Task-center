@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { csvCell, daysOf, fmtDays, monthParam, rupeesInWords, shiftMonth } from '../../src/lib/hr';
+import { carriedText, csvCell, daysOf, fmtDays, monthParam, rupeesInWords, shiftMonth } from '../../src/lib/hr';
 
 describe('HR helpers', () => {
   it('writes rupees in words with Indian numbering', () => {
@@ -19,5 +19,16 @@ describe('HR helpers', () => {
   it('guards CSV cells against formulas', () => {
     expect(csvCell('=SUM(A1)')).toBe("'=SUM(A1)");
     expect(csvCell('a,b')).toBe('"a,b"');
+  });
+});
+
+describe('carriedText', () => {
+  it('says nothing when nothing was carried in', () => {
+    expect(carriedText({ carried: 0, opening: 0 })).toBe('');
+    expect(carriedText({})).toBe('');
+  });
+  it('names carried and opening days', () => {
+    expect(carriedText({ carried: 3, opening: 0 })).toBe('incl. 3 days carried from last year');
+    expect(carriedText({ carried: 0, opening: 1.5 })).toContain('opening balance');
   });
 });
