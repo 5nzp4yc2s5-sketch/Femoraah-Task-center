@@ -230,8 +230,6 @@ begin
     on conflict (member_id, leave_type) do update set yearly_days = excluded.yearly_days, carry_forward = excluded.carry_forward,
       opening_days = excluded.opening_days, updated_by = excluded.updated_by, updated_at = now();
   end loop;
-  delete from public.hr_employee_leave_rules r
-   where r.member_id = p_member and r.yearly_days is null and r.carry_forward is null and r.opening_days = 0;
   perform private.audit('hr_leave_rules', p_member, 'saved', jsonb_build_object('before', v_before, 'after', p));
 end $$;
 
