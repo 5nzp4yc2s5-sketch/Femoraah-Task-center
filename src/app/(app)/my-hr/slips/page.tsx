@@ -27,7 +27,7 @@ export default async function MySlipsPage() {
               </div>
               <div className="mt-1 text-[22px] font-semibold leading-none tabular-nums text-slate-900">{inr(s.net_paise)}</div>
               <div className="mt-1 text-xs text-ink-3">
-                Gross {inr(s.gross_paise)} · cut {inr(s.deductions_paise)} · {daysOf(s.paid_days, s.days_in_month)} days paid
+                Gross {inr(s.gross_paise)} · cut {inr(s.deductions_paise)} · {daysOf(s.paid_days, s.divisor ?? s.days_in_month)} days paid
               </div>
             </div>
             <div className="flex flex-col gap-1.5">

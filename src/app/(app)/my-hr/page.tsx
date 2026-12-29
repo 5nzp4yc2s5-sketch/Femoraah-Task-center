@@ -49,7 +49,7 @@ export default async function MyHrPage() {
                 <div>
                   <div className="text-[12.5px] text-white/70">{monthLabel(latest.month)}{latest.version > 1 ? ' · corrected' : ''}</div>
                   <div className="mt-1 text-[30px] font-semibold leading-none tabular-nums">{inr(latest.net_paise)}</div>
-                  <div className="mt-1.5 text-xs text-white/70">Paid days {daysOf(latest.paid_days, latest.days_in_month)}</div>
+                  <div className="mt-1.5 text-xs text-white/70">Paid days {daysOf(latest.paid_days, latest.divisor ?? latest.days_in_month)}</div>
                 </div>
                 <a href={`/salary-slip/${latest.id}`} className="rounded-lg bg-white px-3.5 py-2 text-sm font-medium text-navy-800 hover:bg-white/90">
                   Download PDF

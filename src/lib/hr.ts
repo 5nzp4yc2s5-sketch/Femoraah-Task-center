@@ -317,6 +317,8 @@ export interface MySlip {
   net_paise: number;
   paid_days: number;
   days_in_month: number;
+  /** The days pay is divided by (days in month, working days or a fixed number). */
+  divisor: number;
 }
 
 export interface SlipData {

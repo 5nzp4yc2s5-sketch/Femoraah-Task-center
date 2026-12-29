@@ -1235,7 +1235,8 @@ create or replace function public.hr_my_slips()
 returns jsonb language sql stable security definer set search_path = '' as $$
   select coalesce(jsonb_agg(jsonb_build_object('id', sl.id, 'month', sl.month, 'version', sl.version, 'status', sl.status,
            'published_at', sl.published_at, 'gross_paise', l.gross_paise, 'deductions_paise', l.deductions_paise,
-           'net_paise', l.net_paise, 'paid_days', l.line->'paid_days', 'days_in_month', l.line->'days_in_month')
+           'net_paise', l.net_paise, 'paid_days', l.line->'paid_days', 'days_in_month', l.line->'days_in_month',
+           'divisor', l.line->'divisor')
            order by sl.month desc), '[]'::jsonb)
     from public.hr_salary_slips sl
     join public.hr_payroll_runs r on r.id = sl.run_id and r.status = 'Finalised'
