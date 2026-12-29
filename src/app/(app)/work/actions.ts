@@ -294,6 +294,9 @@ export async function openNotificationAction(formData: FormData): Promise<void> 
     await supabase.rpc('notifications_mark_read', { p_ids: [id.data] });
   }
   revalidatePath('/', 'layout');
+  // HR notifications carry a link inside the app (always a path starting with one slash).
+  const link = String(formData.get('link') ?? '');
+  if (!task.success && /^\/(?!\/)[\w\-/?=&.%]*$/.test(link)) redirect(link);
   redirect(task.success ? `/tasks/${task.data}` : '/notifications');
 }
 

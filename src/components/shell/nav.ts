@@ -9,7 +9,7 @@ export interface NavItem {
   icon: string;
   group: NavGroup;
   /** Who sees it. Mirrors the page's own server-side check, which is what actually protects it. */
-  need?: 'manager' | 'admin' | 'settings' | 'finance';
+  need?: 'manager' | 'admin' | 'settings' | 'finance' | 'hr';
   /** Words the palette also matches. */
   keywords?: string;
 }
@@ -46,12 +46,14 @@ export const NAV: NavItem[] = [
   { href: '/tasks', label: 'Task Board', group: 'Workspace', icon: ICONS.board, keywords: 'all tasks list' },
   { href: '/backlog', label: 'Pending Backlog', group: 'Workspace', icon: ICONS.inbox, keywords: 'requests approve' },
   { href: '/routines', label: 'Routine Tasks', group: 'Workspace', icon: ICONS.repeat, keywords: 'recurring daily weekly' },
+  { href: '/my-hr', label: 'My Pay & Leave', group: 'Workspace', icon: ICONS.user, keywords: 'salary slip payslip leave apply half day' },
 
   { href: '/manager', label: 'Team Dashboard', group: 'Team', icon: ICONS.chart, need: 'manager', keywords: 'manager overview' },
   { href: '/work/team', label: 'Team Work', group: 'Team', icon: ICONS.pulse, need: 'manager', keywords: 'review approvals time' },
   { href: '/team', label: 'Team Management', group: 'Team', icon: ICONS.people, keywords: 'members people capacity' },
   { href: '/calendar', label: 'Team Calendar', group: 'Team', icon: ICONS.calendar, keywords: 'leave holidays' },
   { href: '/attendance', label: 'Attendance', group: 'Team', icon: ICONS.clock, keywords: 'login logout sign in' },
+  { href: '/hr', label: 'HR Centre', group: 'Team', icon: ICONS.people, need: 'hr', keywords: 'payroll salary employees leave approvals half day slips' },
 
   { href: '/finance', label: 'Finance', group: 'Business', icon: ICONS.wallet, need: 'finance', keywords: 'cash flow payments bank loans' },
 
@@ -69,6 +71,8 @@ export interface Access {
   isAdmin: boolean;
   canSettings: boolean;
   canFinance: boolean;
+  /** Any HR role: HR Administrator, Attendance Approver or Payroll Manager (the Super Admin has all). */
+  canHr?: boolean;
 }
 
 export function visibleNav(a: Access): NavItem[] {
@@ -78,7 +82,8 @@ export function visibleNav(a: Access): NavItem[] {
       (i.need === 'manager' && a.isManager) ||
       (i.need === 'admin' && a.isAdmin) ||
       (i.need === 'settings' && a.canSettings) ||
-      (i.need === 'finance' && a.canFinance),
+      (i.need === 'finance' && a.canFinance) ||
+      (i.need === 'hr' && !!a.canHr),
   );
 }
 
@@ -106,6 +111,13 @@ const SEGMENTS: Record<string, string> = {
   transactions: 'Transactions',
   accounts: 'Banks',
   gmail: 'Bank emails',
+  employees: 'Employees',
+  approvals: 'Approvals',
+  payroll: 'Payroll',
+  slips: 'Salary slips',
+  reports: 'Reports',
+  attendance: 'Attendance',
+  settings: 'Settings',
 };
 
 export const EXTRA_PAGES: Record<string, string> = { '/notifications': 'Notifications', '/account': 'My account' };

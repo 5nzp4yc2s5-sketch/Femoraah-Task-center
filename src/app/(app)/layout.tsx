@@ -1,5 +1,5 @@
 import { cookies } from 'next/headers';
-import { getFinanceAccess, requireMe } from '@/lib/session';
+import { getFinanceAccess, getHrAccess, requireMe } from '@/lib/session';
 import { getBrand, sidebarBrand } from '@/lib/brand';
 import { AppShell } from '@/components/shell/app-shell';
 import { SIDEBAR_COOKIE } from '@/components/sidebar';
@@ -20,7 +20,13 @@ async function workClock(memberId: string): Promise<{ clock: WorkClock | null; h
   const { data: summary } = await supabase.rpc('my_summary');
   const today: string | null = typeof summary?.today === 'string' ? summary.today : null;
   if (!today) return none;
-  const { data } = await supabase.rpc('attendance_days_report', { p_from: today, p_to: today, p_member: memberId, p_team: null });
+  const [{ data }, { data: rules }] = await Promise.all([
+    supabase.rpc('attendance_days_report', { p_from: today, p_to: today, p_member: memberId, p_team: null }),
+    supabase.rpc('hr_settings_get'),
+  ]);
+  // Half-day limit from HR settings (off when HR turned the early sign-out rule off).
+  const early = (rules as { half_day_early_minutes?: number | null } | null)?.half_day_early_minutes;
+  const halfMinutes = rules ? (early ?? null) : HALF_DAY_EARLY_MINUTES;
   const r = ((data ?? []) as AttendanceRow[]).find((x) => x.member_id === memberId);
   if (!r || !r.first_login) return none;
   const working = r.day_type === 'Working Day' && !!r.scheduled_end;
@@ -31,29 +37,30 @@ async function workClock(memberId: string): Promise<{ clock: WorkClock | null; h
       onBreak: r.on_break,
       logoutAt: working ? fmtClock(r.scheduled_end, r.tz) : null,
     },
-    halfDayBefore: working ? new Date(Date.parse(r.scheduled_end!) - HALF_DAY_EARLY_MINUTES * 60_000).toISOString() : null,
+    halfDayBefore: working && halfMinutes ? new Date(Date.parse(r.scheduled_end!) - halfMinutes * 60_000).toISOString() : null,
   };
 }
 
-/** Make today's reminders (due, overdue, waiting for review), then count what is unread. */
+/** Make today's reminders (due, overdue, waiting for review; late or missing sign-in; HR approvals), then count what is unread. */
 async function unreadCount(): Promise<number> {
   const supabase = await createClient();
-  await supabase.rpc('work_reminders_refresh');
+  await Promise.all([supabase.rpc('work_reminders_refresh'), supabase.rpc('hr_reminders_refresh')]);
   const { count } = await supabase.from('notifications').select('id', { count: 'exact', head: true }).is('read_at', null);
   return count ?? 0;
 }
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const [me, brand, jar] = await Promise.all([requireMe(), getBrand(), cookies()]);
-  const [canFinance, unread, timer] = await Promise.all([
+  const [canFinance, hr, unread, timer] = await Promise.all([
     getFinanceAccess(me.role),
+    getHrAccess(),
     unreadCount().catch(() => 0),
     workClock(me.memberId).catch(() => ({ clock: null, halfDayBefore: null })),
   ]);
   return (
     <>
       <AppShell
-        access={{ isManager: me.isManager, isAdmin: me.isAdmin, canSettings: me.areas.attendance || me.areas.settings, canFinance }}
+        access={{ isManager: me.isManager, isAdmin: me.isAdmin, canSettings: me.areas.attendance || me.areas.settings, canFinance, canHr: hr.any }}
         brand={sidebarBrand(brand)}
         name={me.name}
         role={ROLE_LABELS[me.role]}

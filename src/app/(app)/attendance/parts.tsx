@@ -28,7 +28,7 @@ export function PrivacyNote({ settings }: { settings: AttendanceSettings | null 
         </li>
         <li>No keystrokes, screenshots, webcam footage, exact location or other device activity are collected.</li>
         <li>
-          Signing out 30 minutes or more before your scheduled end marks the day as a <strong>Half Day</strong>. You can send it to your manager,
+          Signing out earlier than the sign-out grace (30 minutes before your scheduled end, unless HR changes it) marks the day as a <strong>Half Day</strong>. You can send it to your manager,
           who can approve it as a full day.
         </li>
         <li>

@@ -4,13 +4,18 @@ import { flagTitle, halfDayState } from '../../src/app/(app)/attendance/lib';
 const base = { flag_type: 'Early Logout', minutes: 45, decision: null, employee_explanation: '', status: 'Open' } as const;
 
 describe('half day from early logout', () => {
-  it('30+ minutes early is a Half Day', () => {
-    expect(halfDayState({ ...base, minutes: 30 })).toBe('half');
-    expect(flagTitle({ ...base, minutes: 30 })).toBe('Half Day (early logout)');
+  it('more than the 30-minute sign-out grace is a Half Day', () => {
+    expect(halfDayState({ ...base, minutes: 31 })).toBe('half');
+    expect(flagTitle({ ...base, minutes: 31 })).toBe('Half Day (early logout)');
   });
-  it('under 30 minutes early stays an Early Logout', () => {
-    expect(halfDayState({ ...base, minutes: 29 })).toBeNull();
+  it('up to 30 minutes early is inside the grace and stays an Early Logout', () => {
+    expect(halfDayState({ ...base, minutes: 30 })).toBeNull();
     expect(flagTitle({ ...base, minutes: 29 })).toBe('Early Logout');
+  });
+  it('uses the grace from HR settings, and none when the rule is off', () => {
+    expect(halfDayState({ ...base, minutes: 45 }, 60)).toBeNull();
+    expect(halfDayState({ ...base, minutes: 61 }, 60)).toBe('half');
+    expect(halfDayState({ ...base, minutes: 300 }, null)).toBeNull();
   });
   it('an explanation sends it for approval', () => {
     expect(halfDayState({ ...base, employee_explanation: 'Doctor visit' })).toBe('sent');

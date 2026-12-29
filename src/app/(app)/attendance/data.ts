@@ -175,20 +175,29 @@ export async function loginIps(supabase: Supa, from: string, to: string, member?
   return out;
 }
 
-/** Half Day state per person-day ("member|date"), from early-logout exceptions of 30+ minutes. */
+/** The sign-out grace from HR settings (null when HR switched the half-day rule off). */
+export async function signOutGrace(supabase: Supa): Promise<number | null> {
+  const { data, error } = await supabase.rpc('hr_settings_get');
+  if (error || !data) return HALF_DAY_EARLY_MINUTES;
+  return (data as { half_day_early_minutes?: number | null }).half_day_early_minutes ?? null;
+}
+
+/** Half Day state per person-day ("member|date"), from early-logout exceptions past the sign-out grace. */
 export async function halfDays(supabase: Supa, from: string, to: string, member?: string | null): Promise<Map<string, HalfDay>> {
+  const grace = await signOutGrace(supabase);
+  if (grace == null) return new Map();
   let q = supabase
     .from('attendance_flags')
     .select('member_id, work_date, flag_type, minutes, decision, employee_explanation, status')
     .eq('flag_type', 'Early Logout')
-    .gte('minutes', HALF_DAY_EARLY_MINUTES)
+    .gt('minutes', grace)
     .gte('work_date', from)
     .lte('work_date', to);
   if (member) q = q.eq('member_id', member);
   const { data } = await q.limit(5000);
   const out = new Map<string, HalfDay>();
   for (const f of (data ?? []) as Pick<FlagRow, 'member_id' | 'work_date' | 'flag_type' | 'minutes' | 'decision' | 'employee_explanation' | 'status'>[]) {
-    const s = halfDayState(f);
+    const s = halfDayState(f, grace);
     if (s) out.set(`${f.member_id}|${f.work_date}`, s);
   }
   return out;
