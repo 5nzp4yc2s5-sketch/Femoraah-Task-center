@@ -241,9 +241,16 @@ export async function saveLeaveRulesAction(_prev: ActionState, fd: FormData): Pr
       opening_days: opening,
     });
   }
+  const probation = field(fd, 'probation_end').trim();
+  if (probation !== '' && !isIsoDate(probation)) return { error: 'Enter a valid probation end date' };
+  const limitRaw = field(fd, 'monthly_leave_limit').trim();
+  const limit = limitRaw === '' ? '' : Number(limitRaw);
+  if (limit !== '' && (!Number.isFinite(limit) || limit < 0 || limit > 31 || Math.round(limit * 2) !== limit * 2)) {
+    return { error: 'Enter the monthly leave limit in whole or half days, or leave it empty for no limit' };
+  }
   const r = await rpc('hr_leave_rules_save', {
     p_member: member.data,
-    p: { sandwich_rule: fd.get('sandwich_rule') === 'on', types },
+    p: { sandwich_rule: fd.get('sandwich_rule') === 'on', probation_end: probation, monthly_leave_limit: String(limit), types },
   });
   if (r.error) return { error: r.error };
   done();

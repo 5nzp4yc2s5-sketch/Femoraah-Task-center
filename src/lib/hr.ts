@@ -274,6 +274,8 @@ export interface LeaveRuleType {
 
 export interface LeaveRules {
   sandwich_rule: boolean;
+  probation_end?: string | null;
+  monthly_leave_limit?: number | null;
   leave_year_start: number;
   types: LeaveRuleType[];
 }

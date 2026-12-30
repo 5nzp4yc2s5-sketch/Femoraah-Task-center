@@ -358,6 +358,27 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
             {me.hr.hrAdmin ? (
               <ActionForm action={saveLeaveRulesAction} className="space-y-4">
                 <input type="hidden" name="member_id" value={e.member_id} />
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="rounded-xl bg-subtle p-3.5 ring-1 ring-line">
+                    <span className="block text-sm font-semibold text-slate-900">Probation ends</span>
+                    <span className="mb-2 block text-xs text-ink-3">Until this day they can take only unpaid leave. Empty means no probation.</span>
+                    <input type="date" name="probation_end" defaultValue={rules.probation_end ?? ''} className="input w-auto" />
+                  </label>
+                  <label className="rounded-xl bg-subtle p-3.5 ring-1 ring-line">
+                    <span className="block text-sm font-semibold text-slate-900">Paid leave a month, at most</span>
+                    <span className="mb-2 block text-xs text-ink-3">Unused days don&rsquo;t move to the next month. Empty means no monthly limit.</span>
+                    <input
+                      type="number"
+                      name="monthly_leave_limit"
+                      step={0.5}
+                      min={0}
+                      max={31}
+                      defaultValue={rules.monthly_leave_limit ?? ''}
+                      placeholder="no limit"
+                      className="input w-24 text-center tabular-nums"
+                    />
+                  </label>
+                </div>
                 <label className="flex items-start gap-2.5 rounded-xl bg-subtle p-3.5 ring-1 ring-line">
                   <input type="checkbox" name="sandwich_rule" defaultChecked={rules.sandwich_rule} className="mt-0.5 h-4 w-4" />
                   <span>
@@ -433,6 +454,8 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
               </ActionForm>
             ) : (
               <div className="flex flex-wrap gap-2">
+                {rules.probation_end && <Pill tone="amber">{`On probation until ${fmtDate(rules.probation_end)}`}</Pill>}
+                {rules.monthly_leave_limit != null && <Pill tone="grey">{`At most ${fmtDays(Number(rules.monthly_leave_limit))} paid leave a month`}</Pill>}
                 <OnOff on={rules.sandwich_rule} label="Sandwich rule" />
                 {rules.types
                   .filter((t) => (t.carry_forward ?? t.default_carry) && (t.yearly_days ?? t.default_yearly) != null)
