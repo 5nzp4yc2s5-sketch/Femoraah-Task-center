@@ -184,8 +184,18 @@ export async function signOutGrace(supabase: Supa): Promise<number | null> {
 
 /** Half Day state per person-day ("member|date"), from early-logout exceptions past the sign-out grace. */
 export async function halfDays(supabase: Supa, from: string, to: string, member?: string | null): Promise<Map<string, HalfDay>> {
-  const grace = await signOutGrace(supabase);
-  if (grace == null) return new Map();
+  const [grace, hourDays] = await Promise.all([
+    signOutGrace(supabase),
+    supabase.rpc('attendance_hour_days', { p_from: from, p_to: to, p_member: member ?? null }),
+  ]);
+  // Days counted in hours from sign-in: their Half Days come from that rule, not from early sign-out.
+  const hourRows = (hourDays.data ?? []) as { member_id: string; work_date: string; half: boolean; status: string | null }[];
+  const hourDaysSet = new Set(hourRows.map((h) => `${h.member_id}|${h.work_date}`));
+  const out = new Map<string, HalfDay>();
+  for (const h of hourRows) {
+    if (h.half) out.set(`${h.member_id}|${h.work_date}`, h.status === 'Approved' ? 'approved' : 'half');
+  }
+  if (grace == null) return out;
   let q = supabase
     .from('attendance_flags')
     .select('member_id, work_date, flag_type, minutes, decision, employee_explanation, status')
@@ -195,8 +205,8 @@ export async function halfDays(supabase: Supa, from: string, to: string, member?
     .lte('work_date', to);
   if (member) q = q.eq('member_id', member);
   const { data } = await q.limit(5000);
-  const out = new Map<string, HalfDay>();
   for (const f of (data ?? []) as Pick<FlagRow, 'member_id' | 'work_date' | 'flag_type' | 'minutes' | 'decision' | 'employee_explanation' | 'status'>[]) {
+    if (hourDaysSet.has(`${f.member_id}|${f.work_date}`)) continue;
     const s = halfDayState(f, grace);
     if (s) out.set(`${f.member_id}|${f.work_date}`, s);
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { carriedText, csvCell, daysOf, fmtDays, monthParam, rupeesInWords, shiftMonth } from '../../src/lib/hr';
+import { balanceView, carriedText, csvCell, daysOf, fmtDays, monthParam, rupeesInWords, shiftMonth } from '../../src/lib/hr';
 
 describe('HR helpers', () => {
   it('writes rupees in words with Indian numbering', () => {
@@ -30,5 +30,18 @@ describe('carriedText', () => {
   it('names carried and opening days', () => {
     expect(carriedText({ carried: 3, opening: 0 })).toBe('incl. 3 days carried from last year');
     expect(carriedText({ carried: 0, opening: 1.5 })).toContain('opening balance');
+  });
+});
+
+describe('balanceView', () => {
+  const base = { leave_type: 'Casual Leave', paid: true, can_apply: true, allowed: 24, used: 0, pending: 0, left: 24 };
+  it('shows the month for people on a monthly limit', () => {
+    expect(balanceView({ ...base, month_limit: 2, month_used: 1, month_left: 1 }).main).toBe('1 of 2 left this month');
+  });
+  it('shows the year otherwise', () => {
+    expect(balanceView(base).main).toBe('24 of 24 left');
+  });
+  it('shows probation with the first day of paid leave', () => {
+    expect(balanceView({ ...base, month_limit: 2, probation_end: '2027-03-09' }).note).toBe('Paid leave from 10 Mar 2027; unpaid leave until then');
   });
 });

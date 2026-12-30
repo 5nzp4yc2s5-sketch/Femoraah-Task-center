@@ -3,7 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { requireHr } from '@/lib/session';
 import { createClient } from '@/lib/supabase/server';
 import { fmtDate, friendlyError } from '@/lib/format';
-import { HR_ROLES, carriedText, daysOf, fmtDays, inr, monthKey, monthLabel, rupeesField, shiftMonth, type Employee, type HrRole, type LeaveBalance, type LeaveRules, type SalaryStructure } from '@/lib/hr';
+import { HR_ROLES, balanceView, carriedText, daysOf, fmtDays, inr, monthKey, monthLabel, rupeesField, shiftMonth, type Employee, type HrRole, type LeaveBalance, type LeaveRules, type SalaryStructure } from '@/lib/hr';
 import { ActionForm, ConfirmAction, SubmitButton } from '@/components/forms';
 import { BackLink, DetailList, EmptyState, Notice, Panel } from '@/components/ui';
 import { saveEmployeeAction, saveLeaveRulesAction, voidSalaryAction } from '../../actions';
@@ -337,8 +337,9 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
                     <Pill tone={b.paid ? 'green' : 'red'}>{b.paid ? 'Paid' : 'Unpaid'}</Pill>
                   </div>
                   <div className="mt-2 text-xl font-semibold tabular-nums text-slate-900">
-                    {b.allowed == null || b.left == null ? 'No limit' : `${fmtDays(b.left)} of ${fmtDays(b.allowed)} left`}
+                    {balanceView(b).main}
                   </div>
+                  {balanceView(b).note && <div className="mt-1 text-xs font-medium text-amber-800">{balanceView(b).note}</div>}
                   <div className="mt-1 text-xs text-ink-3">
                     {fmtDays(b.used)} used{b.pending > 0 ? ` · ${fmtDays(b.pending)} waiting` : ''}
                   </div>
@@ -352,7 +353,7 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
         {/* d2) Leave rules for this person */}
         {rules && (
           <Panel
-            title="Leave rules"
+            title="Work and leave rules"
             hint={`Empty boxes follow the leave type's own setting in HR Settings. Carry forward counts from ${rules.leave_year_start}.`}
           >
             {me.hr.hrAdmin ? (
@@ -378,6 +379,20 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
                       className="input w-24 text-center tabular-nums"
                     />
                   </label>
+                  <div className="rounded-xl bg-subtle p-3.5 ring-1 ring-line sm:col-span-2">
+                    <span className="block text-sm font-semibold text-slate-900">Full day in hours from sign-in</span>
+                    <span className="mb-2 block text-xs text-ink-3">
+                      A full day ends this many hours after they sign in, so a late start means a later finish. Less than that, minus the grace, is a Half Day. Empty means the usual schedule rules.
+                    </span>
+                    <span className="flex flex-wrap items-center gap-2 text-sm text-ink-2">
+                      <input type="number" name="full_day_hours" step={0.25} min={1} max={16} placeholder="off"
+                        defaultValue={rules.full_day_minutes != null ? rules.full_day_minutes / 60 : ''} className="input w-20 text-center tabular-nums" aria-label="Hours" />
+                      hours, grace
+                      <input type="number" name="full_day_grace" step={1} min={0} max={120}
+                        defaultValue={rules.full_day_grace_minutes ?? 0} className="input w-20 text-center tabular-nums" aria-label="Grace minutes" />
+                      minutes
+                    </span>
+                  </div>
                 </div>
                 <label className="flex items-start gap-2.5 rounded-xl bg-subtle p-3.5 ring-1 ring-line">
                   <input type="checkbox" name="sandwich_rule" defaultChecked={rules.sandwich_rule} className="mt-0.5 h-4 w-4" />
@@ -450,11 +465,14 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
                     </tbody>
                   </table>
                 </div>
-                <SubmitButton className="btn-primary btn-sm">Save leave rules</SubmitButton>
+                <SubmitButton className="btn-primary btn-sm">Save rules</SubmitButton>
               </ActionForm>
             ) : (
               <div className="flex flex-wrap gap-2">
                 {rules.probation_end && <Pill tone="amber">{`On probation until ${fmtDate(rules.probation_end)}`}</Pill>}
+                {rules.full_day_minutes != null && (
+                  <Pill tone="grey">{`Full day: ${rules.full_day_minutes / 60} hours from sign-in, ${rules.full_day_grace_minutes ?? 0} min grace`}</Pill>
+                )}
                 {rules.monthly_leave_limit != null && <Pill tone="grey">{`At most ${fmtDays(Number(rules.monthly_leave_limit))} paid leave a month`}</Pill>}
                 <OnOff on={rules.sandwich_rule} label="Sandwich rule" />
                 {rules.types

@@ -20,9 +20,10 @@ async function workClock(memberId: string): Promise<{ clock: WorkClock | null; h
   const { data: summary } = await supabase.rpc('my_summary');
   const today: string | null = typeof summary?.today === 'string' ? summary.today : null;
   if (!today) return none;
-  const [{ data }, { data: rules }] = await Promise.all([
+  const [{ data }, { data: rules }, { data: dayRule }] = await Promise.all([
     supabase.rpc('attendance_days_report', { p_from: today, p_to: today, p_member: memberId, p_team: null }),
     supabase.rpc('hr_settings_get'),
+    supabase.rpc('hr_my_day_rule'),
   ]);
   // Half-day limit from HR settings (off when HR turned the early sign-out rule off).
   const early = (rules as { half_day_early_minutes?: number | null } | null)?.half_day_early_minutes;
@@ -30,6 +31,20 @@ async function workClock(memberId: string): Promise<{ clock: WorkClock | null; h
   const r = ((data ?? []) as AttendanceRow[]).find((x) => x.member_id === memberId);
   if (!r || !r.first_login) return none;
   const working = r.day_type === 'Working Day' && !!r.scheduled_end;
+  // Full day measured in hours from sign-in: the day ends that many hours after the first sign-in.
+  const full = (dayRule as { full_day_minutes?: number | null; grace_minutes?: number | null } | null) ?? null;
+  if (working && full?.full_day_minutes) {
+    const end = Date.parse(r.first_login) + full.full_day_minutes * 60_000;
+    return {
+      clock: {
+        workedMinutes: r.worked_minutes,
+        running: r.open_session && !r.on_break,
+        onBreak: r.on_break,
+        logoutAt: fmtClock(new Date(end).toISOString(), r.tz),
+      },
+      halfDayBefore: new Date(end - (full.grace_minutes ?? 0) * 60_000).toISOString(),
+    };
+  }
   return {
     clock: {
       workedMinutes: r.worked_minutes,

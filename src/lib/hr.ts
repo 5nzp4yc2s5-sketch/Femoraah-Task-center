@@ -258,6 +258,12 @@ export interface LeaveBalance {
   used: number;
   pending: number;
   left: number | null;
+  /** Set when the person has a monthly limit on paid leave: the limit, what is taken or asked for this month, what is left. */
+  month_limit?: number | null;
+  month_used?: number | null;
+  month_left?: number | null;
+  /** Set while the person is on probation (paid leave not allowed until after this day). */
+  probation_end?: string | null;
 }
 
 export interface LeaveRuleType {
@@ -276,11 +282,31 @@ export interface LeaveRules {
   sandwich_rule: boolean;
   probation_end?: string | null;
   monthly_leave_limit?: number | null;
+  /** A full day is this many minutes from first sign-in to last sign-out (null: the usual schedule rules). */
+  full_day_minutes?: number | null;
+  full_day_grace_minutes?: number | null;
   leave_year_start: number;
   types: LeaveRuleType[];
 }
 
 /** "incl. 2 carried from last year", or '' when nothing was carried in or opened with. */
+/** How a leave card reads: "1 of 2 left this month" for people on a monthly limit, else "20 of 24 left" for the year. */
+export function balanceView(b: LeaveBalance): { main: string; note: string | null } {
+  if (b.probation_end) {
+    const next = new Date(Date.parse(`${b.probation_end}T00:00:00Z`) + 86_400_000);
+    const from = next.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+    return { main: 'On probation', note: `Paid leave from ${from}; unpaid leave until then` };
+  }
+  if (b.month_limit != null && b.allowed != null && Number(b.allowed) > 0) {
+    return {
+      main: `${fmtDays(Number(b.month_left ?? 0))} of ${fmtDays(Number(b.month_limit))} left this month`,
+      note: `${fmtDays(Number(b.month_limit))} a month, unused days don't carry over`,
+    };
+  }
+  if (b.allowed == null || b.left == null) return { main: 'No limit', note: null };
+  return { main: `${fmtDays(b.left)} of ${fmtDays(b.allowed)} left`, note: null };
+}
+
 export function carriedText(b: Pick<LeaveBalance, 'carried' | 'opening'>): string {
   const parts: string[] = [];
   const d = (n: number) => `${fmtDays(n)} day${n === 1 ? '' : 's'}`;

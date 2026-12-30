@@ -248,13 +248,28 @@ export async function saveLeaveRulesAction(_prev: ActionState, fd: FormData): Pr
   if (limit !== '' && (!Number.isFinite(limit) || limit < 0 || limit > 31 || Math.round(limit * 2) !== limit * 2)) {
     return { error: 'Enter the monthly leave limit in whole or half days, or leave it empty for no limit' };
   }
+  const hoursRaw = field(fd, 'full_day_hours').trim();
+  const hours = hoursRaw === '' ? null : Number(hoursRaw);
+  if (hours !== null && (!Number.isFinite(hours) || hours < 1 || hours > 16 || Math.round(hours * 4) !== hours * 4)) {
+    return { error: 'Enter the full-day hours between 1 and 16 (quarter hours allowed), or leave it empty' };
+  }
+  const graceRaw = field(fd, 'full_day_grace').trim();
+  const grace = graceRaw === '' ? 0 : Number(graceRaw);
+  if (!Number.isInteger(grace) || grace < 0 || grace > 120) return { error: 'Enter the grace in whole minutes, 0 to 120' };
   const r = await rpc('hr_leave_rules_save', {
     p_member: member.data,
-    p: { sandwich_rule: fd.get('sandwich_rule') === 'on', probation_end: probation, monthly_leave_limit: String(limit), types },
+    p: {
+      sandwich_rule: fd.get('sandwich_rule') === 'on',
+      probation_end: probation,
+      monthly_leave_limit: String(limit),
+      full_day_minutes: hours === null ? '' : String(Math.round(hours * 60)),
+      full_day_grace_minutes: String(grace),
+      types,
+    },
   });
   if (r.error) return { error: r.error };
   done();
-  return { ok: 'Leave rules saved.' };
+  return { ok: 'Rules saved.' };
 }
 
 // ---------------------------------------------------------------------------
