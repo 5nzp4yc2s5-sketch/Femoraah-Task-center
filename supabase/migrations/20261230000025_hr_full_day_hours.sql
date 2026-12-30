@@ -2,7 +2,7 @@
 -- and leave balances that show the monthly limit month by month.
 --
 -- When a person has "full day hours" set, their day is a full day when the time from first sign-in to last
--- sign-out is at least those hours minus their grace (9 hours with 10 minutes' grace: 8 h 50 min). Less is a
+-- sign-out is at least those hours minus their grace (9 hours with 15 minutes' grace: 8 h 45 min). Less is a
 -- half day, sent to the approver like any other half day. Signing in late simply means signing out later, so the
 -- early sign-out rule does not apply to them. Everyone without the setting is unchanged.
 --
