@@ -45,3 +45,10 @@ describe('balanceView', () => {
     expect(balanceView({ ...base, month_limit: 2, probation_end: '2027-03-09' }).note).toBe('Paid leave from 10 Mar 2027; unpaid leave until then');
   });
 });
+
+describe('balanceView before paid leave starts', () => {
+  it('shows when the monthly allowance begins', () => {
+    const b = { leave_type: 'Casual Leave', paid: true, can_apply: true, allowed: 24, used: 0, pending: 0, left: 24, month_limit: 2, month_left: 2, leave_from: '2027-01-01' };
+    expect(balanceView(b)).toEqual({ main: 'None yet', note: '2 a month from 1 Jan 2027' });
+  });
+});

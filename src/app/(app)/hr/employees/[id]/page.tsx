@@ -366,6 +366,11 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
                     <input type="date" name="probation_end" defaultValue={rules.probation_end ?? ''} className="input w-auto" />
                   </label>
                   <label className="rounded-xl bg-subtle p-3.5 ring-1 ring-line">
+                    <span className="block text-sm font-semibold text-slate-900">Paid leave starts</span>
+                    <span className="mb-2 block text-xs text-ink-3">No paid leave before this day. Empty means it starts now.</span>
+                    <input type="date" name="paid_leave_from" defaultValue={rules.paid_leave_from ?? ''} className="input w-auto" />
+                  </label>
+                  <label className="rounded-xl bg-subtle p-3.5 ring-1 ring-line">
                     <span className="block text-sm font-semibold text-slate-900">Paid leave a month, at most</span>
                     <span className="mb-2 block text-xs text-ink-3">Unused days don&rsquo;t move to the next month. Empty means no monthly limit.</span>
                     <input
@@ -470,6 +475,7 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
             ) : (
               <div className="flex flex-wrap gap-2">
                 {rules.probation_end && <Pill tone="amber">{`On probation until ${fmtDate(rules.probation_end)}`}</Pill>}
+                {rules.paid_leave_from && <Pill tone="amber">{`Paid leave from ${fmtDate(rules.paid_leave_from)}`}</Pill>}
                 {rules.full_day_minutes != null && (
                   <Pill tone="grey">{`Full day: ${rules.full_day_minutes / 60} hours from sign-in, ${rules.full_day_grace_minutes ?? 0} min grace`}</Pill>
                 )}

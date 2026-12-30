@@ -262,6 +262,8 @@ export interface LeaveBalance {
   month_limit?: number | null;
   month_used?: number | null;
   month_left?: number | null;
+  /** Set when paid leave starts on a later day (for example a monthly allowance that starts in January). */
+  leave_from?: string | null;
   /** Set while the person is on probation (paid leave not allowed until after this day). */
   probation_end?: string | null;
 }
@@ -281,6 +283,7 @@ export interface LeaveRuleType {
 export interface LeaveRules {
   sandwich_rule: boolean;
   probation_end?: string | null;
+  paid_leave_from?: string | null;
   monthly_leave_limit?: number | null;
   /** A full day is this many minutes from first sign-in to last sign-out (null: the usual schedule rules). */
   full_day_minutes?: number | null;
@@ -296,6 +299,11 @@ export function balanceView(b: LeaveBalance): { main: string; note: string | nul
     const next = new Date(Date.parse(`${b.probation_end}T00:00:00Z`) + 86_400_000);
     const from = next.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
     return { main: 'On probation', note: `Paid leave from ${from}; unpaid leave until then` };
+  }
+  if (b.leave_from) {
+    const from = new Date(`${b.leave_from}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+    const each = b.month_limit != null ? `${fmtDays(Number(b.month_limit))} a month from ${from}` : `Paid leave from ${from}`;
+    return { main: 'None yet', note: each };
   }
   if (b.month_limit != null && b.allowed != null && Number(b.allowed) > 0) {
     return {
