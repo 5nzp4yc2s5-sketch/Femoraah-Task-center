@@ -6,13 +6,15 @@
 -- half day, sent to the approver like any other half day. Signing in late simply means signing out later, so the
 -- early sign-out rule does not apply to them. Everyone without the setting is unchanged.
 --
--- Safe for a live database: adds two nullable columns and two functions; replaces hr_days, hr_leave_rules,
+-- Safe for a live database: adds three columns and two functions; replaces hr_days, hr_leave_rules,
 -- hr_leave_rules_save and hr_leave_balances. No row is changed.
 
 alter table public.hr_employees add column if not exists full_day_minutes int
   check (full_day_minutes is null or full_day_minutes between 60 and 960);
 alter table public.hr_employees add column if not exists full_day_grace_minutes int not null default 0
   check (full_day_grace_minutes between 0 and 120);
+-- The first day the rule counts, so turning it on never changes days already worked under the old rule.
+alter table public.hr_employees add column if not exists full_day_from date;
 
 -- The signed-in person's own full-day rule, for the timer at the top of the app.
 create or replace function public.hr_my_day_rule()
@@ -33,7 +35,7 @@ declare
   v_paid boolean;
   v_done boolean;
   v_t text;
-  v_full int; v_grace int; v_span int;
+  v_full int; v_grace int; v_span int; v_full_from date;
 begin
   select * into s from public.hr_settings;
   for d in select * from private.attendance_days(p_from, p_to, p_member) loop
@@ -64,10 +66,10 @@ begin
       late := d.login_status = 'Late';
       missing_logout := d.incomplete_sessions > 0 and d.last_logout is null and not coalesce(d.open_session, false);
       v_done := not coalesce(d.open_session, false) and d.last_logout is not null;
-      select e.full_day_minutes, e.full_day_grace_minutes into v_full, v_grace from public.hr_employees e where e.member_id = d.member_id;
+      select e.full_day_minutes, e.full_day_grace_minutes, e.full_day_from into v_full, v_grace, v_full_from from public.hr_employees e where e.member_id = d.member_id;
       if v_done and s.half_day_min_minutes is not null and d.worked_minutes < s.half_day_min_minutes then
         kind := 'absent'; rule := 'short'; minutes := d.worked_minutes;
-      elsif v_full is not null then
+      elsif v_full is not null and d.work_date >= coalesce(v_full_from, '-infinity'::date) then
         -- Full day in hours from first sign-in to last sign-out (signing in late means signing out later).
         v_span := floor(extract(epoch from (d.last_logout - d.first_login)) / 60);
         if v_done and d.work_date >= s.half_days_count_from and v_span < v_full - coalesce(v_grace, 0) then
@@ -99,6 +101,7 @@ begin
     'monthly_leave_limit', (select e.monthly_leave_limit from public.hr_employees e where e.member_id = p_member),
     'full_day_minutes', (select e.full_day_minutes from public.hr_employees e where e.member_id = p_member),
     'full_day_grace_minutes', (select e.full_day_grace_minutes from public.hr_employees e where e.member_id = p_member),
+    'full_day_from', (select e.full_day_from from public.hr_employees e where e.member_id = p_member),
     'leave_year_start', (select s.leave_year_start from public.hr_settings s),
     'types', coalesce((select jsonb_agg(jsonb_build_object('leave_type', p.leave_type, 'paid', p.paid, 'can_apply', p.can_apply,
                'default_yearly', p.yearly_days, 'default_carry', p.carry_forward, 'carry_max', p.carry_max,
@@ -131,7 +134,9 @@ begin
   if p ? 'full_day_minutes' then
     insert into public.hr_employees (member_id, updated_by) values (p_member, private.me()) on conflict (member_id) do nothing;
     update public.hr_employees
-       set full_day_minutes = nullif(p->>'full_day_minutes', '')::int,
+       set full_day_from = case when full_day_minutes is distinct from nullif(p->>'full_day_minutes', '')::int
+                                 then (now() at time zone 'Asia/Kolkata')::date else full_day_from end,
+           full_day_minutes = nullif(p->>'full_day_minutes', '')::int,
            full_day_grace_minutes = coalesce(nullif(p->>'full_day_grace_minutes', '')::int, 0),
            updated_by = private.me(), updated_at = now()
      where member_id = p_member;
@@ -162,6 +167,7 @@ returns jsonb language sql stable security definer set search_path = '' as $$
      and (p_member is null or e.member_id = p_member)
      and (private.has_area('attendance') or e.member_id = private.me())
      and h.kind in ('present', 'half')
+     and h.work_date >= coalesce(e.full_day_from, '-infinity'::date)
 $$;
 
 -- Leave balances also show the monthly limit: what is left this month, for people on a monthly limit.
