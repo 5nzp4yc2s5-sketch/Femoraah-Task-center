@@ -243,6 +243,8 @@ export async function saveLeaveRulesAction(_prev: ActionState, fd: FormData): Pr
   }
   const probation = field(fd, 'probation_end').trim();
   if (probation !== '' && !isIsoDate(probation)) return { error: 'Enter a valid probation end date' };
+  const leaveFrom = field(fd, 'paid_leave_from').trim();
+  if (leaveFrom !== '' && !isIsoDate(leaveFrom)) return { error: 'Enter a valid date for when paid leave starts' };
   const limitRaw = field(fd, 'monthly_leave_limit').trim();
   const limit = limitRaw === '' ? '' : Number(limitRaw);
   if (limit !== '' && (!Number.isFinite(limit) || limit < 0 || limit > 31 || Math.round(limit * 2) !== limit * 2)) {
@@ -261,6 +263,7 @@ export async function saveLeaveRulesAction(_prev: ActionState, fd: FormData): Pr
     p: {
       sandwich_rule: fd.get('sandwich_rule') === 'on',
       probation_end: probation,
+      paid_leave_from: leaveFrom,
       monthly_leave_limit: String(limit),
       full_day_minutes: hours === null ? '' : String(Math.round(hours * 60)),
       full_day_grace_minutes: String(grace),

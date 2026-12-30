@@ -109,15 +109,15 @@ export default async function MyHrPage() {
                 <div key={b.leave_type} className="rounded-xl border border-line px-3 py-2.5">
                   <div className="text-xs text-ink-3">{b.leave_type}</div>
                   <div className="mt-0.5 text-xl font-semibold tabular-nums text-slate-900">
-                    {b.month_limit != null || b.probation_end
+                    {b.month_limit != null || b.probation_end || b.leave_from
                       ? balanceView(b).main
                       : b.allowed == null ? fmtDays(b.used) : `${fmtDays(b.left ?? 0)} of ${fmtDays(b.allowed)}`}
                   </div>
-                  {balanceView(b).note && (b.month_limit != null || b.probation_end) && (
+                  {balanceView(b).note && (b.month_limit != null || b.probation_end || b.leave_from) && (
                     <div className="text-[11.5px] font-medium text-amber-800">{balanceView(b).note}</div>
                   )}
                   <div className="text-[11.5px] text-ink-3">
-                    {b.month_limit != null || b.probation_end ? 'paid leave' : b.allowed == null ? 'days used' : 'left'}
+                    {b.month_limit != null || b.probation_end || b.leave_from ? 'paid leave' : b.allowed == null ? 'days used' : 'left'}
                     {b.pending ? ` · ${fmtDays(b.pending)} waiting` : ''}
                     {!b.paid ? ' · unpaid' : ''}
                   </div>
