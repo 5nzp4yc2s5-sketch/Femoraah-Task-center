@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { requireMe } from '@/lib/session';
 import { createClient } from '@/lib/supabase/server';
 import { fmtClock, fmtDate, friendlyError } from '@/lib/format';
-import { carriedText, daysOf, fmtDays, inr, monthLabel, RULE_TEXT, shiftMonth, type HalfDayReview, type LeaveBalance, type LeaveRequest, type MySlip } from '@/lib/hr';
+import { balanceView, carriedText, daysOf, fmtDays, inr, monthLabel, RULE_TEXT, shiftMonth, type HalfDayReview, type LeaveBalance, type LeaveRequest, type MySlip } from '@/lib/hr';
 import { EmptyState, Notice, PageHeader, Panel } from '@/components/ui';
 import { ActionForm, ConfirmAction, SubmitButton } from '@/components/forms';
 import { Face, Pill, STATUS_TONE } from '../hr/parts';
@@ -109,10 +109,15 @@ export default async function MyHrPage() {
                 <div key={b.leave_type} className="rounded-xl border border-line px-3 py-2.5">
                   <div className="text-xs text-ink-3">{b.leave_type}</div>
                   <div className="mt-0.5 text-xl font-semibold tabular-nums text-slate-900">
-                    {b.allowed == null ? fmtDays(b.used) : `${fmtDays(b.left ?? 0)} of ${fmtDays(b.allowed)}`}
+                    {b.month_limit != null || b.probation_end
+                      ? balanceView(b).main
+                      : b.allowed == null ? fmtDays(b.used) : `${fmtDays(b.left ?? 0)} of ${fmtDays(b.allowed)}`}
                   </div>
+                  {balanceView(b).note && (b.month_limit != null || b.probation_end) && (
+                    <div className="text-[11.5px] font-medium text-amber-800">{balanceView(b).note}</div>
+                  )}
                   <div className="text-[11.5px] text-ink-3">
-                    {b.allowed == null ? 'days used' : 'left'}
+                    {b.month_limit != null || b.probation_end ? 'paid leave' : b.allowed == null ? 'days used' : 'left'}
                     {b.pending ? ` · ${fmtDays(b.pending)} waiting` : ''}
                     {!b.paid ? ' · unpaid' : ''}
                   </div>
