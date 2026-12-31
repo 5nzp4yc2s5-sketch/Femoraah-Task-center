@@ -73,7 +73,7 @@ export default async function TeamCalendar({ searchParams }: { searchParams: Pro
   const swapChoices = holidays.map(({ holiday_date, name }) => ({ holiday_date, name }));
 
   const leaveActions = (e: CalendarEntry) =>
-    e.can_edit ? (
+    e.can_edit && me.isManager ? (
       <div className="flex flex-wrap items-start justify-end gap-1">
         <Link href={`/calendar/leave/${e.id}`} className="btn-ghost px-2 py-1 text-xs">Edit</Link>
         <ConfirmAction
@@ -195,7 +195,7 @@ export default async function TeamCalendar({ searchParams }: { searchParams: Pro
                         </div>
                         {e.note && <p className="mt-1 text-xs text-slate-600">{e.note}</p>}
                         {today >= e.start_date && today <= e.end_date && <div className="mt-2"><CapacityBadge status="On Leave" /></div>}
-                        {e.can_edit && <div className="mt-2">{leaveActions(e)}</div>}
+                        {e.can_edit && me.isManager && <div className="mt-2">{leaveActions(e)}</div>}
                       </li>
                     ))}
                   </ul>
@@ -239,7 +239,7 @@ export default async function TeamCalendar({ searchParams }: { searchParams: Pro
                   </div>
                   <p className="mt-2 text-xs text-slate-500">
                     Days are calendar days, first and last day included.
-                    {me.isManager ? '' : ' You can change or delete your own leave until it starts; after that, ask a manager.'}
+                    {me.isManager ? '' : ' To change or cancel leave that is already approved, ask your manager or HR.'}
                   </p>
                 </>
               )}
@@ -282,12 +282,12 @@ export default async function TeamCalendar({ searchParams }: { searchParams: Pro
           <p className="mt-1 text-sm text-slate-600">
             {me.isManager
               ? 'Record leave for anyone, including past dates.'
-              : 'Record your own leave, starting today or later. A manager can record leave for someone else or for past dates.'}
+              : 'Ask for your own leave, starting today or later. It goes to the approver first, and shows here once approved. Holiday swaps too.'}
           </p>
           <ActionForm action={createLeaveAction} className="mt-4 space-y-4" resetOnSuccess>
             <LeaveFields members={members} holidays={swapChoices} isManager={me.isManager} me={meOption} today={today} />
             <div className="flex justify-end">
-              <SubmitButton>Add leave</SubmitButton>
+              <SubmitButton>{me.isManager ? 'Add leave' : 'Send for approval'}</SubmitButton>
             </div>
           </ActionForm>
         </section>
