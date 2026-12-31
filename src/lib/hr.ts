@@ -206,6 +206,8 @@ export const SLIP_FIELDS: { key: string; label: string }[] = [
 ];
 
 export interface Employee {
+  /** Set while the person is on probation. */
+  probation_end?: string | null;
   member_id: string;
   name: string;
   email: string | null;
@@ -262,6 +264,8 @@ export interface LeaveBalance {
   month_limit?: number | null;
   /** True when unused monthly days add up to later months. */
   month_cumulative?: boolean | null;
+  /** Extra days for the year (opening or carried in) that can be used in any month on top of the limit. */
+  month_extra_left?: number | null;
   month_used?: number | null;
   month_left?: number | null;
   /** Set when paid leave starts on a later day (for example a monthly allowance that starts in January). */
@@ -317,9 +321,12 @@ export function balanceView(b: LeaveBalance): { main: string; note: string | nul
         note: `${fmtDays(Number(b.month_limit))} added each month, unused days add up`,
       };
     }
+    const extra = Number(b.month_extra_left ?? 0);
     return {
       main: `${fmtDays(Number(b.month_left ?? 0))} of ${fmtDays(Number(b.month_limit))} left this month`,
-      note: `${fmtDays(Number(b.month_limit))} a month, unused days don't carry over`,
+      note: extra > 0
+        ? `Plus ${fmtDays(extra)} extra day${extra === 1 ? '' : 's'} to use in any month`
+        : `${fmtDays(Number(b.month_limit))} a month, unused days don't carry over`,
     };
   }
   if (b.allowed == null || b.left == null) return { main: 'No limit', note: null };

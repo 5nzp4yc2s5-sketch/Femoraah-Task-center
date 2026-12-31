@@ -28,6 +28,7 @@ export default async function MyHrPage() {
   ]);
   const err = bal.error ?? req.error ?? half.error ?? slips.error ?? pol.error;
   const balances = (bal.data ?? []) as LeaveBalance[];
+  const probationEnd = balances.find((b) => b.probation_end)?.probation_end ?? null;
   const requests = (req.data ?? []) as LeaveRequest[];
   const halves = (half.data ?? []) as HalfDayReview[];
   const mySlips = (slips.data ?? []) as MySlip[];
@@ -39,6 +40,12 @@ export default async function MyHrPage() {
     <>
       <PageHeader title="My Pay & Leave" subtitle="Your salary slips, leave and half days. Only you (and HR) can see this." />
       {err && <Notice tone="error">{friendlyError(err.message)}</Notice>}
+      {probationEnd && (
+        <div className="mb-5 flex items-center gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200">
+          <span className="rounded-full bg-amber-200 px-2 py-0.5 text-xs font-semibold">On probation</span>
+          <span>{`Until ${fmtDate(probationEnd)}. Paid leave starts after probation; you can still take unpaid leave.`}</span>
+        </div>
+      )}
 
       <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr]">
         <div className="space-y-5">

@@ -25,6 +25,7 @@ function EmployeeCard({ e }: { e: Employee }) {
       <div className="flex flex-wrap justify-center gap-1.5">
         {e.department && <Pill tone="blue">{e.department}</Pill>}
         {e.employee_code && <Pill>{e.employee_code}</Pill>}
+        {e.probation_end && <Pill tone="amber">{`Probation till ${fmtDate(e.probation_end)}`}</Pill>}
         {!e.has_salary && e.is_active && <Pill tone="amber">No salary yet</Pill>}
       </div>
       {e.monthly_gross_paise != null && (

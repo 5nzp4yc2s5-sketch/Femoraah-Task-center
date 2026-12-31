@@ -62,3 +62,10 @@ describe('balanceView for leave that adds up', () => {
     expect(balanceView({ ...b, leave_from: '2027-01-01' }).note).toBe('2 a month from 1 Jan 2027, unused days add up');
   });
 });
+
+describe('balanceView with extra days', () => {
+  it('mentions extra days that can be used in any month', () => {
+    const b = { leave_type: 'Casual Leave', paid: true, can_apply: true, allowed: 28.5, used: 0, pending: 0, left: 28.5, month_limit: 2, month_left: 2, month_cumulative: false, month_extra_left: 4.5 };
+    expect(balanceView(b)).toEqual({ main: '2 of 2 left this month', note: 'Plus 4.5 extra days to use in any month' });
+  });
+});
