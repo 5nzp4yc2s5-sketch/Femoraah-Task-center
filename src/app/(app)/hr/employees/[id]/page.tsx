@@ -371,8 +371,8 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
                     <input type="date" name="paid_leave_from" defaultValue={rules.paid_leave_from ?? ''} className="input w-auto" />
                   </label>
                   <label className="rounded-xl bg-subtle p-3.5 ring-1 ring-line">
-                    <span className="block text-sm font-semibold text-slate-900">Paid leave a month, at most</span>
-                    <span className="mb-2 block text-xs text-ink-3">Unused days don&rsquo;t move to the next month. Empty means no monthly limit.</span>
+                    <span className="block text-sm font-semibold text-slate-900">Paid leave a month</span>
+                    <span className="mb-2 block text-xs text-ink-3">Empty means no monthly limit.</span>
                     <input
                       type="number"
                       name="monthly_leave_limit"
@@ -383,6 +383,10 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
                       placeholder="no limit"
                       className="input w-24 text-center tabular-nums"
                     />
+                    <span className="mt-2 flex items-center gap-2 text-xs text-ink-2">
+                      <input type="checkbox" name="monthly_leave_cumulative" defaultChecked={!!rules.monthly_leave_cumulative} className="h-4 w-4" />
+                      Unused days add up to later months (otherwise they lapse at month end)
+                    </span>
                   </label>
                   <div className="rounded-xl bg-subtle p-3.5 ring-1 ring-line sm:col-span-2">
                     <span className="block text-sm font-semibold text-slate-900">Full day in hours from sign-in</span>
@@ -479,7 +483,13 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
                 {rules.full_day_minutes != null && (
                   <Pill tone="grey">{`Full day: ${rules.full_day_minutes / 60} hours from sign-in, ${rules.full_day_grace_minutes ?? 0} min grace`}</Pill>
                 )}
-                {rules.monthly_leave_limit != null && <Pill tone="grey">{`At most ${fmtDays(Number(rules.monthly_leave_limit))} paid leave a month`}</Pill>}
+                {rules.monthly_leave_limit != null && (
+                  <Pill tone="grey">
+                    {rules.monthly_leave_cumulative
+                      ? `${fmtDays(Number(rules.monthly_leave_limit))} paid leave a month, unused days add up`
+                      : `At most ${fmtDays(Number(rules.monthly_leave_limit))} paid leave a month`}
+                  </Pill>
+                )}
                 <OnOff on={rules.sandwich_rule} label="Sandwich rule" />
                 {rules.types
                   .filter((t) => (t.carry_forward ?? t.default_carry) && (t.yearly_days ?? t.default_yearly) != null)

@@ -260,6 +260,8 @@ export interface LeaveBalance {
   left: number | null;
   /** Set when the person has a monthly limit on paid leave: the limit, what is taken or asked for this month, what is left. */
   month_limit?: number | null;
+  /** True when unused monthly days add up to later months. */
+  month_cumulative?: boolean | null;
   month_used?: number | null;
   month_left?: number | null;
   /** Set when paid leave starts on a later day (for example a monthly allowance that starts in January). */
@@ -285,6 +287,7 @@ export interface LeaveRules {
   probation_end?: string | null;
   paid_leave_from?: string | null;
   monthly_leave_limit?: number | null;
+  monthly_leave_cumulative?: boolean;
   /** A full day is this many minutes from first sign-in to last sign-out (null: the usual schedule rules). */
   full_day_minutes?: number | null;
   full_day_grace_minutes?: number | null;
@@ -302,10 +305,18 @@ export function balanceView(b: LeaveBalance): { main: string; note: string | nul
   }
   if (b.leave_from) {
     const from = new Date(`${b.leave_from}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-    const each = b.month_limit != null ? `${fmtDays(Number(b.month_limit))} a month from ${from}` : `Paid leave from ${from}`;
+    const each = b.month_limit != null
+      ? `${fmtDays(Number(b.month_limit))} a month from ${from}${b.month_cumulative ? ', unused days add up' : ''}`
+      : `Paid leave from ${from}`;
     return { main: 'None yet', note: each };
   }
   if (b.month_limit != null && b.allowed != null && Number(b.allowed) > 0) {
+    if (b.month_cumulative) {
+      return {
+        main: `${fmtDays(Number(b.month_left ?? 0))} left so far`,
+        note: `${fmtDays(Number(b.month_limit))} added each month, unused days add up`,
+      };
+    }
     return {
       main: `${fmtDays(Number(b.month_left ?? 0))} of ${fmtDays(Number(b.month_limit))} left this month`,
       note: `${fmtDays(Number(b.month_limit))} a month, unused days don't carry over`,

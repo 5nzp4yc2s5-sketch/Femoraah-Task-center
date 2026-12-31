@@ -265,6 +265,7 @@ export async function saveLeaveRulesAction(_prev: ActionState, fd: FormData): Pr
       probation_end: probation,
       paid_leave_from: leaveFrom,
       monthly_leave_limit: String(limit),
+      monthly_leave_cumulative: fd.get('monthly_leave_cumulative') === 'on',
       full_day_minutes: hours === null ? '' : String(Math.round(hours * 60)),
       full_day_grace_minutes: String(grace),
       types,
