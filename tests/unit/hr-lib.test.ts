@@ -52,3 +52,13 @@ describe('balanceView before paid leave starts', () => {
     expect(balanceView(b)).toEqual({ main: 'None yet', note: '2 a month from 1 Jan 2027' });
   });
 });
+
+describe('balanceView for leave that adds up', () => {
+  const b = { leave_type: 'Casual Leave', paid: true, can_apply: true, allowed: 24, used: 1, pending: 0, left: 23, month_limit: 2, month_left: 3, month_cumulative: true };
+  it('shows what has built up so far', () => {
+    expect(balanceView(b)).toEqual({ main: '3 left so far', note: '2 added each month, unused days add up' });
+  });
+  it('says so before it starts', () => {
+    expect(balanceView({ ...b, leave_from: '2027-01-01' }).note).toBe('2 a month from 1 Jan 2027, unused days add up');
+  });
+});
