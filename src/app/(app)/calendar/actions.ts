@@ -72,6 +72,21 @@ export async function createLeaveAction(_prev: ActionState, formData: FormData):
   const parsed = await parseLeave(formData, supabase);
   if ('error' in parsed) return parsed;
   if (!me.isManager && parsed.data.member_id !== me.memberId) return { error: 'You can only add leave for yourself. Ask a manager to record leave for someone else.' };
+  if (!me.isManager) {
+    // Staff leave, holiday swaps included, goes to the approver first.
+    const d = parsed.data;
+    const { error } = await supabase.rpc('hr_leave_apply', {
+      p_type: d.leave_type,
+      p_from: d.start_date,
+      p_to: d.end_date,
+      p_reason: d.note ?? '',
+      p_swap_for: d.swap_for_date,
+      p_backup: d.backup_member_id ?? null,
+    });
+    if (error) return { error: friendlyError(error.message) };
+    revalidatePath('/', 'layout');
+    return { ok: `Leave request sent for approval: ${d.leave_type}, ${datesText(d.start_date, d.end_date)}. You can follow it on My Pay & Leave.` };
+  }
   const { error } = await supabase.from('leaves').insert(parsed.data);
   if (error) return { error: friendlyError(error.message) };
   revalidatePath('/', 'layout');
@@ -85,7 +100,7 @@ export async function updateLeaveAction(_prev: ActionState, formData: FormData):
   const supabase = await createClient();
   const parsed = await parseLeave(formData, supabase);
   if ('error' in parsed) return parsed;
-  if (!me.isManager && parsed.data.member_id !== me.memberId) return { error: 'You can only record leave for yourself.' };
+  if (!me.isManager) return { error: 'Approved leave can only be changed by a manager. Ask your manager or HR.' };
   const { data, error } = await supabase.from('leaves').update(parsed.data).eq('id', id.data).select('id');
   if (error) return { error: friendlyError(error.message) };
   if (!data?.length) return { error: 'You do not have permission to change this leave.' };
@@ -94,7 +109,8 @@ export async function updateLeaveAction(_prev: ActionState, formData: FormData):
 }
 
 export async function deleteLeaveAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  await requireMe();
+  const me = await requireMe();
+  if (!me.isManager) return { error: 'Approved leave can only be removed by a manager. Ask your manager or HR.' };
   const id = z.uuid().safeParse(formData.get('id'));
   if (!id.success) return { error: 'Unknown leave entry.' };
   const supabase = await createClient();

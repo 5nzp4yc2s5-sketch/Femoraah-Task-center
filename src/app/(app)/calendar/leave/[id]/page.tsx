@@ -48,7 +48,7 @@ export default async function EditLeave({ params }: { params: Promise<{ id: stri
   };
   const isMine = leave.member_id === me.memberId;
   const started = today ? leave.start_date < today : true;
-  const canEdit = !!today && (me.isManager || (isMine && !started));
+  const canEdit = !!today && me.isManager;
   const days = leaveDays(leave.start_date, leave.end_date);
   const dates = leave.start_date === leave.end_date ? fmtDate(leave.start_date) : `${fmtDate(leave.start_date)} – ${fmtDate(leave.end_date)}`;
 
@@ -66,8 +66,8 @@ export default async function EditLeave({ params }: { params: Promise<{ id: stri
       {today && !canEdit && (
         <Notice tone="warn">
           {isMine
-            ? 'This leave has already started, so only a manager can change or delete it.'
-            : `You can see this because you are ${leave.member_name}’s backup. Only ${leave.member_name} (before it starts) or a manager can change it.`}
+            ? 'This leave is approved. To change or cancel it, ask your manager or HR.'
+            : `You can see this because you are ${leave.member_name}’s backup. Only a manager can change it.`}
         </Notice>
       )}
       {!canEdit && leave.note && (
