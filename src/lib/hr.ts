@@ -124,6 +124,7 @@ export interface PayLine {
   designation: string;
   date_of_joining?: string | null;
   date_of_leaving?: string | null;
+  work_location?: string;
   month?: string;
   period_from?: string;
   period_to?: string;

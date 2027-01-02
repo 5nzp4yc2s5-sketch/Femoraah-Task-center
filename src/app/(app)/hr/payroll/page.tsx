@@ -106,10 +106,10 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
             </Link>
             <ConfirmAction
               action={publishSlipsAction}
-              label="Publish slips to everyone"
-              title={`Publish ${name} slips?`}
-              body="Each person can then see and download their own slip, and is told it is ready. Slips already published stay as they are."
-              confirmLabel="Publish"
+              label="Salary paid: release slips"
+              title={`Have you paid the ${name} salaries?`}
+              body="Confirm once the money has gone out. Each person can then see and download their own salary slip, and is told it is ready. Slips already released stay as they are."
+              confirmLabel="Yes, paid. Release slips"
               className="btn-secondary"
               hidden={{ month }}
             />

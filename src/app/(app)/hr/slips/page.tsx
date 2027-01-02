@@ -53,10 +53,10 @@ function SlipCard({ s, tz, history = false }: { s: SlipListItem; tz: string; his
           {!history && s.current && s.status === 'Generated' && (
             <ConfirmAction
               action={publishSlipsAction}
-              label="Publish"
-              title={`Publish ${s.name}'s slip?`}
-              body={`${s.name} can then see and download it, and is told it is ready.`}
-              confirmLabel="Publish"
+              label="Paid: release"
+              title={`Have you paid ${s.name}?`}
+              body={`Confirm once ${s.name}'s salary has gone out. ${s.name} can then see and download this slip, and is told it is ready.`}
+              confirmLabel="Yes, paid. Release"
               className="btn-primary btn-xs"
               hidden={{ month, member_id: s.member_id }}
             />
@@ -114,10 +114,10 @@ export default async function SlipsPage({ searchParams }: { searchParams: Promis
           {month && toPublish > 0 && (
             <ConfirmAction
               action={publishSlipsAction}
-              label={member ? 'Publish' : `Publish all (${toPublish})`}
-              title={`Publish ${monthLabel(month)} slips?`}
-              body={`${toPublish} slip${toPublish === 1 ? '' : 's'} not yet published. Each person can then see and download their own, and is told it is ready.`}
-              confirmLabel="Publish"
+              label={member ? 'Paid: release' : `Paid: release all (${toPublish})`}
+              title={`Have you paid the ${monthLabel(month)} salaries?`}
+              body={`Confirm once the money has gone out. ${toPublish} slip${toPublish === 1 ? ' is' : 's are'} not yet released. Each person can then see and download their own, and is told it is ready.`}
+              confirmLabel="Yes, paid. Release"
               className="btn-primary"
               hidden={member ? { month, member_id: member } : { month }}
             />
@@ -146,7 +146,7 @@ export default async function SlipsPage({ searchParams }: { searchParams: Promis
             <div className="mb-3 flex flex-wrap gap-2 text-[13px] text-ink-3">
               <span className="rounded-full bg-subtle px-3 py-1 ring-1 ring-line">{current.length} slips</span>
               <span className="rounded-full bg-subtle px-3 py-1 ring-1 ring-line">
-                {published} of {current.length} published
+                {published} of {current.length} released
               </span>
               <span className="rounded-full bg-subtle px-3 py-1 ring-1 ring-line">
                 {viewed} of {current.length} opened

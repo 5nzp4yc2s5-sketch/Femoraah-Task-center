@@ -375,5 +375,5 @@ export async function publishSlipsAction(_prev: ActionState, fd: FormData): Prom
   if (r.error) return { error: r.error };
   done();
   const n = Number(r.data ?? 0);
-  return { ok: n ? `${n} slip${n === 1 ? '' : 's'} published. Each person has been told.` : 'Nothing new to publish.' };
+  return { ok: n ? `${n} slip${n === 1 ? '' : 's'} released. Each person can now download it and has been told.` : 'Nothing new to release.' };
 }
