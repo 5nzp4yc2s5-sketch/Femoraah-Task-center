@@ -11,6 +11,12 @@ import { Face, Money, Pill } from '../../parts';
 import { Field } from '../fields';
 import { SalaryForm } from './salary-form';
 
+/** The last day of the month that starts on firstDay (YYYY-MM-01), as YYYY-MM-DD. */
+function lastDayOf(firstDay: string): string {
+  const [y, m] = firstDay.split('-').map(Number);
+  return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+}
+
 export const metadata = { title: 'Employee' };
 
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -81,6 +87,12 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
   const current = structures.find((s) => s.effective_from <= today) ?? structures[0] ?? null;
   const older = structures.filter((s) => s !== current);
   const nextMonth = shiftMonth(`${today.slice(0, 7)}-01`, 1);
+  // The first month a salary slip can be made for: the earliest salary's month, or the joining month if later.
+  const firstPay = structures.map((s) => s.effective_from).sort()[0] ?? null;
+  const firstSlipMonth = firstPay
+    ? `${[firstPay, e.date_of_joining ?? ''].sort().reverse()[0].slice(0, 7)}-01`
+    : null;
+  const firstSlipReady = firstSlipMonth ? lastDayOf(firstSlipMonth) : null;
   const roleLabel = (r: HrRole) => HR_ROLES.find((x) => x.key === r)?.label ?? r;
   const sched = e.schedule && e.schedule.start ? e.schedule : null;
 
@@ -503,9 +515,30 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
 
         {/* e) Payroll history */}
         {e.payroll_history !== null && (
-          <Panel title="Payroll history">
+          <Panel title="Payroll history and salary slips">
             {e.payroll_history.length === 0 ? (
-              <p className="text-sm text-ink-3">No finalised payroll yet.</p>
+              <div className="grid gap-3">
+                <p className="text-sm text-ink-3">
+                  No salary slips yet. A slip is made when you finalise a month in Payroll, and {e.name} can download it once you press{' '}
+                  <span className="font-medium text-slate-700">Salary paid: release slips</span>.
+                </p>
+                {firstSlipMonth && firstSlipReady ? (
+                  <p className="text-sm text-slate-700">
+                    Salary here starts {fmtDate(firstPay!)}, so the first slip is for <span className="font-medium">{monthLabel(firstSlipMonth)}</span>. You can
+                    finalise it from {fmtDate(firstSlipReady)}.
+                  </p>
+                ) : (
+                  <p className="text-sm text-slate-700">Add a salary above first. Payroll fills it in each month.</p>
+                )}
+                <div className="flex flex-wrap gap-2">
+                  <Link href={`/hr/payroll${firstSlipMonth ? `?month=${monthKey(firstSlipMonth)}` : ''}`} className="btn-secondary btn-xs">
+                    Open payroll
+                  </Link>
+                  <Link href={`/hr/slips?month=all&member=${e.member_id}`} className="btn-ghost btn-xs">
+                    All slips for {e.name}
+                  </Link>
+                </div>
+              </div>
             ) : (
               <ul className="divide-y divide-line">
                 {e.payroll_history.map((h) => (
@@ -523,6 +556,11 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
                     </Link>
                   </li>
                 ))}
+                <li className="pt-2.5">
+                  <Link href={`/hr/slips?month=all&member=${e.member_id}`} className="btn-secondary btn-xs">
+                    Salary slips for {e.name}
+                  </Link>
+                </li>
               </ul>
             )}
           </Panel>
